@@ -42,6 +42,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 8px;
 .chip.on{border-color:var(--acc);color:var(--acc)}
 #term{background:#06090d;border:1px solid var(--line);border-radius:8px;height:340px;overflow:auto;padding:10px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
 #term .tx{color:var(--info)}#term .at{color:var(--mute)}#term .er{color:var(--bad)}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px 10px;font:inherit}
 input[type=text],input[type=number]{background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px 10px;font:inherit}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .note{border-left:3px solid var(--acc);padding:8px 12px;background:var(--panel2);border-radius:0 8px 8px 0;margin:10px 0}
@@ -77,21 +78,29 @@ body.drive:not(.live) #driveOverlay{display:flex;position:fixed;inset:0;z-index:
 #cockpit{display:none}
 body.drive main section#dash{display:none!important}
 body.drive main section#cockpit{display:grid!important;grid-template-columns:1fr .92fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px;height:calc(100vh - 44px)}
-body.drive{background:radial-gradient(ellipse at 50% 30%,#141a18 0%,#090c0b 70%)}
+body.drive{--ck-bg1:#141a18;--ck-bg2:#090c0b;--ck-face1:#1b211f;--ck-face2:#070909;--ck-ring:#050606;--ck-tick:#e6dfcf;--ck-minor:#59625c;--ck-track:#2a312e;--ck-num:#b9c0b8;--ck-ttl:#c8a96a;--ck-val:#f3eee2;--ck-unit:#8d968f;
+  --ck-dune:#151c19;--ck-ground:#0c0f0e;--ck-line:#2c3431;--ck-dash:#6f6247;--ck-shadow:.55;--ck-odo1:#1d2321;--ck-odo2:#0c0f0e;--ck-odoB:#2c3431;--ck-barbg:#151a18;
+  background:radial-gradient(ellipse at 50% 30%,var(--ck-bg1) 0%,var(--ck-bg2) 70%);transition:background .8s}
+body.drive.day{--ck-bg1:#f1ece0;--ck-bg2:#cfc7b4;--ck-face1:#fbf7ec;--ck-face2:#ddd4bf;--ck-ring:#3a3426;--ck-tick:#1d2220;--ck-minor:#8b8676;--ck-track:#b9b19c;--ck-num:#262b29;--ck-ttl:#7a5a1e;--ck-val:#141817;--ck-unit:#5d5a50;
+  --ck-dune:#c9b98f;--ck-ground:#a59f90;--ck-line:#7d786b;--ck-dash:#f4efe2;--ck-shadow:.28;--ck-odo1:#fbf7ec;--ck-odo2:#e2dac6;--ck-odoB:#a79f8a;--ck-barbg:#e4dccb}
+body.drive.day .pill{background:#fbf7ec;color:#5d5a50;border-color:#a79f8a}body.drive.day .pill.on{color:#1f7a34;border-color:#1f7a34}
+body.drive.day header button{background:#fbf7ec;color:#262b29;border-color:#a79f8a}
+.ck-mode{font-size:9px;letter-spacing:2px;color:var(--ck-unit);margin-top:1px;display:block;font-family:Georgia,'Noto Serif',serif}
+.ck-top{cursor:pointer}
 .ck-big{display:flex;align-items:center;justify-content:center;min-height:0}
 .ck-big svg{height:100%;max-width:100%}
 .ck-center{display:flex;flex-direction:column;justify-content:space-between;min-height:0;padding:4px 2px}
-.ck-top{text-align:center;font-family:Georgia,'Noto Serif',serif;letter-spacing:3px;color:#c8a96a;font-size:13px;text-transform:uppercase}
-.ck-top b{color:#ece6d8;font-weight:400;letter-spacing:1px;font-size:22px;display:block;margin-top:2px}
+.ck-top{text-align:center;font-family:Georgia,'Noto Serif',serif;letter-spacing:3px;color:var(--ck-ttl);font-size:13px;text-transform:uppercase}
+.ck-top b{color:var(--ck-val);font-weight:400;letter-spacing:1px;font-size:22px;display:block;margin-top:2px}
 .ck-scene{flex:1;min-height:0;display:flex;align-items:center}.ck-scene svg{width:100%;height:auto;max-height:100%}
 .ck-odo{display:flex;justify-content:center;align-items:baseline;gap:3px;margin:2px 0 6px}
-.ck-odo i{font:600 20px/1 ui-monospace,Menlo,monospace;font-style:normal;color:#ece6d8;background:linear-gradient(#1d2321,#0c0f0e);border:1px solid #2c3431;border-radius:4px;padding:5px 5px;min-width:19px;text-align:center}
-.ck-odo span{color:#8d968f;font-size:11px;letter-spacing:2px;margin-left:6px;font-family:Georgia,'Noto Serif',serif}
-.ck-fuel{display:flex;align-items:center;gap:8px;font-family:Georgia,'Noto Serif',serif;color:#8d968f;font-size:12px;letter-spacing:1px}
-.ck-fuel .bar{flex:1;height:9px;margin:0;background:#151a18;border:1px solid #2c3431;border-radius:6px}
+.ck-odo i{font:600 20px/1 ui-monospace,Menlo,monospace;font-style:normal;color:var(--ck-val);background:linear-gradient(var(--ck-odo1),var(--ck-odo2));border:1px solid var(--ck-odoB);border-radius:4px;padding:5px 5px;min-width:19px;text-align:center}
+.ck-odo span{color:var(--ck-unit);font-size:11px;letter-spacing:2px;margin-left:6px;font-family:Georgia,'Noto Serif',serif}
+.ck-fuel{display:flex;align-items:center;gap:8px;font-family:Georgia,'Noto Serif',serif;color:var(--ck-unit);font-size:12px;letter-spacing:1px}
+.ck-fuel .bar{flex:1;height:9px;margin:0;background:var(--ck-barbg);border:1px solid var(--ck-odoB);border-radius:6px}
 .ck-fuel .bar i{background:linear-gradient(90deg,#8a7340,#d8be83);border-radius:6px;transition:width .6s}
 .ck-fuel.low .bar i{background:linear-gradient(90deg,#8a3d2c,#e0704f)}
-.ck-fuel b{color:#ece6d8;font-weight:400;min-width:38px;text-align:right}
+.ck-fuel b{color:var(--ck-val);font-weight:400;min-width:38px;text-align:right}
 .ck-row{grid-column:1/4;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ck-small{height:24vh;display:flex;justify-content:center;cursor:pointer}.ck-small svg{height:100%}
 .ck-big.tap{cursor:pointer}
@@ -100,8 +109,8 @@ body.drive{background:radial-gradient(ellipse at 50% 30%,#141a18 0%,#090c0b 70%)
 #ckMenu.on{display:block}
 #ckMenu button{display:block;width:100%;margin:5px 0;padding:11px 12px;font:14px Georgia,'Noto Serif',serif;letter-spacing:.5px;background:#1a201e;color:#ece6d8;border:1px solid #2c3431;border-radius:8px;opacity:1}
 .ckg text{font-family:Georgia,'Noto Serif',serif;text-anchor:middle;dominant-baseline:middle}
-.ckg .num{fill:#b9c0b8;font-size:11px}.ckg .ttl{fill:#c8a96a;font-size:8px;letter-spacing:2.5px}
-.ckg .val{fill:#f3eee2;font-size:26px}.ckg .unit{fill:#8d968f;font-size:8px;letter-spacing:1.5px}
+.ckg .num{fill:var(--ck-num);font-size:11px}.ckg .ttl{fill:var(--ck-ttl);font-size:8px;letter-spacing:2.5px}
+.ckg .val{fill:var(--ck-val);font-size:26px}.ckg .unit{fill:var(--ck-unit);font-size:8px;letter-spacing:1.5px}
 .ckg .ndl{transition:transform .32s cubic-bezier(.3,.9,.4,1);transform-origin:100px 100px}
 .ckg.sweep .ndl{transition:transform .9s ease-in-out}
 #driveOverlay button.go{font-size:30px;padding:26px 54px;border-radius:16px;background:var(--acc);color:#1a1205;border:0;font-weight:700}
@@ -132,6 +141,7 @@ body.drive{background:radial-gradient(ellipse at 50% 30%,#141a18 0%,#090c0b 70%)
   <button data-t="health">Health check</button>
   <button data-t="vehicle">Vehicle</button>
   <button data-t="modules">Modules</button>
+  <button data-t="finder">Data finder</button>
   <button data-t="terminal">Terminal</button>
 </nav>
 <main>
@@ -214,6 +224,22 @@ body.drive{background:radial-gradient(ellipse at 50% 30%,#141a18 0%,#090c0b 70%)
   <div id="modOut"><div class="card mute">Asks every diagnostic address on this CAN bus whether a control module is there (a harmless "tester present" message), then reads each responder's VIN and part number where it offers them. Then <b>Read fault codes</b> asks each module for its own stored faults and the snapshot saved with each one (odometer, voltage and, for the engine, the running conditions) — this reaches codes the standard engine-code read cannot see. Scanning and reading change nothing on the car; clearing a module's codes is a separate, confirmed step with safety checks. A scan takes a minute or two on a Bluetooth adapter; live data pauses meanwhile.</div></div>
 </section>
 
+<section id="finder">
+  <div class="card">
+    <h2>Data finder</h2>
+    <div class="mute">Finds which readings a module offers and which of them change when you change something on the car — for example ride height. It only sends read requests. Run <b>Scan for modules</b> on the Modules tab first.</div>
+    <div class="row" style="margin-top:10px">
+      <label class="mute">Module <select id="fMod"></select></label>
+      <label class="mute">Range <select id="fPreset"><option value="likely">Likely ranges (about 20–30 min)</option><option value="all">Everything, 0000–FFFF (about 2 hours)</option><option value="custom">Custom</option></select></label>
+      <label class="mute">from <input id="fFrom" type="text" value="D000" style="width:70px"></label><label class="mute">to <input id="fTo" type="text" value="DFFF" style="width:70px"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="fSweep" class="pri" disabled>1. Search for readings</button><button id="fStop" disabled>Stop</button>
+      <button id="fA" disabled>2. Capture “before”</button><button id="fB" disabled>3. Capture “after”</button><button id="fSave" disabled>Download results</button></div>
+    <div id="fMsg" class="mute" style="margin-top:8px"></div>
+  </div>
+  <div id="fOut"></div>
+</section>
+
 <section id="terminal">
   <div class="card">
     <div class="row"><input id="termIn" type="text" placeholder="Hex request, e.g. 010C or 22F190 — or an AT command such as ATRV" style="flex:1"><button id="bSend" disabled>Send</button><button id="bTermClr">Clear</button></div>
@@ -223,7 +249,11 @@ body.drive{background:radial-gradient(ellipse at 50% 30%,#141a18 0%,#090c0b 70%)
 </section>
 </main>
 
-<script>window.DRIVE=true</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1110">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<script>window.DRIVE=true;if((location.protocol==="https:"||location.hostname==="localhost")&&"serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 <script id="diag-core">
 "use strict";
 var Diag = (() => {
@@ -1515,7 +1545,7 @@ class ObdSession{
   key(a){return a.rxId.toString(16).toUpperCase().padStart(this.ext?8:3,'0');}
   voltage(){return this._volt();}
   async send(data,o={}){ // raw exchange -> [{key,source,data}]
-    const log=o.priority===D.Priority.telemetry?()=>{}:this.log; // keep live polling out of the terminal
+    const log=(o.quiet||o.priority===D.Priority.telemetry)?()=>{}:this.log; // keep live polling and sweeps out of the terminal
     log('tx',(o.physical?'to '+this.key(o.physical):'to all')+'  '+D.hex(data));
     let res;
     try{res=await this.link.request({target:o.physical||functionalFor(this.ext),data,timeoutMs:o.timeoutMs||500,collectMs:o.collectMs||500},{priority:o.priority});}
@@ -1548,6 +1578,8 @@ function demoVehicle(bus){
       const eng=part.includes('ECM')?[0xF4,0x04,112,0xF4,0x05,128,0xF4,0x0C,0x1F,0x40,0xF4,0x0D,62,0x12,0xD7,0,0,0,0x86]:[];
       return U([0x59,0x04,c[0],c[1],c[2],c[3],0x10,4+(eng.length?5:0),0xDD,0x00,0x6B,0x3C,0x23,0x14,0xDD,0x01,0x01,0xE2,0x40,0xDD,0x02,0x37,0xDD,0x04,0x44,...eng]);}
     if(r[0]===0x22&&r[1]===0xDD&&r[2]===0x01)return U([0x62,0xDD,0x01,0x01,0xE9,0x74]);
+    if(r[0]===0x22&&r[1]===0xD1&&r[2]<4&&part.includes('ABS')){const raised=(typeof window!=='undefined'&&window.demoRaised)?55:0,v=[1200,1195,1210,1205][r[2]]+raised*(r[2]<2?1:0.9);return U([0x62,0xD1,r[2],(v>>8)&255,v&255]);}
+    if(r[0]===0x22&&r[1]===0xD1&&r[2]===0x10&&part.includes('ABS'))return U([0x62,0xD1,0x10,0x42]);
     if(r[0]===0x22){const did=(r[1]<<8)|r[2];if(did===0xF190)return U([0x62,0xF1,0x90,...asc('DEMO0VIN0NOT0REAL')]);if(did===0xF187)return U([0x62,0xF1,0x87,...asc(part)]);return neg(0x22,0x31);}
     return neg(r[0],0x11);};
   const fid=0x18DB33F1;
@@ -1912,6 +1944,27 @@ async function connect(kind,known){
 }
 async function disconnect(){S.userDisc=true;S.polling=false;const l=S.link;setConnected(false);try{await l.close();}catch(_){}flash('');}
 
+/* ---- day / night ---- */
+/* Sunrise and sunset from the date and place. The place is Doha when the device is set to Qatar time; otherwise
+   latitude 25 N and the time zone's own meridian. Either can be overridden with ?lat= and ?lon= in the address. */
+function sunTimes(d){
+  const q=k=>parseFloat((location.search.match(new RegExp('[?&]'+k+'=(-?[\\d.]+)'))||[])[1]),rad=Math.PI/180,zone=-d.getTimezoneOffset()/60*15;
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(e){}
+  const known={'Asia/Qatar':[25.3,51.5]}[tz]||[25,zone],lat=isNaN(q('lat'))?known[0]:q('lat'),lon=isNaN(q('lon'))?known[1]:q('lon');
+  const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),decl=-23.44*Math.cos(rad*360/365*(n+10));
+  const ha=Math.acos(Math.max(-1,Math.min(1,-Math.tan(lat*rad)*Math.tan(decl*rad))))/rad/15; // hours either side of solar noon
+  const noon=12+(zone-lon)/15; // clock time of solar noon at this longitude
+  return {rise:noon-ha,set:noon+ha};
+}
+function themeMode(){try{return localStorage.getItem('rs.theme')||'auto';}catch(e){return 'auto';}}
+function themeApply(){
+  if(!DRIVE)return;const m=themeMode(),now=new Date(),h=now.getHours()+now.getMinutes()/60,sun=sunTimes(now);
+  const day=m==='day'||(m==='auto'&&h>=sun.rise+.25&&h<sun.set-.1); // switch to night a little before sunset
+  document.body.classList.toggle('day',day);
+  const e=document.getElementById('ckMode');if(e)e.textContent=(m==='auto'?'AUTO · ':'')+(day?'DAY':'NIGHT');
+}
+function themeCycle(){const m=themeMode(),next=m==='auto'?'day':m==='day'?'night':'auto';try{localStorage.setItem('rs.theme',next);}catch(e){}themeApply();}
+
 /* ---- cockpit (drive-mode instrument panel) ---- */
 const CK={v:0,target:0,acc:0,wheel:0,road:0,far:0,last:0,odo:null,odoAt:0,small:null};
 const CK_CHOICES=()=>DASH.filter(g=>!g.big&&(g.p==='V'||S.supported.has(g.p)||!S.connected));
@@ -1924,18 +1977,18 @@ function ckGauge(g,big){
   const arc=(a,b,r)=>{const [x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return 'M'+x1+' '+y1+'A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+x2+' '+y2;};
   const id='g'+String(g.p).replace(/\W/g,'')+(big?'b':'s');
   let h='<svg class="ckg" viewBox="0 0 200 200"><defs><linearGradient id="bz'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9dcc0"/><stop offset=".35" stop-color="#6f6247"/><stop offset=".65" stop-color="#d9c79d"/><stop offset="1" stop-color="#4d4431"/></linearGradient>'+
-    '<radialGradient id="fc'+id+'" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#1b211f"/><stop offset="1" stop-color="#070909"/></radialGradient></defs>'+
-    '<circle cx="100" cy="100" r="98" fill="url(#bz'+id+')"/><circle cx="100" cy="100" r="94.5" fill="#050606"/><circle cx="100" cy="100" r="92.5" fill="url(#fc'+id+')"/>'+
-    '<path d="'+arc(135,405,82)+'" fill="none" stroke="#2a312e" stroke-width="1"/>';
+    '<radialGradient id="fc'+id+'" cx=".5" cy=".42" r=".6"><stop offset="0" style="stop-color:var(--ck-face1)"/><stop offset="1" style="stop-color:var(--ck-face2)"/></radialGradient></defs>'+
+    '<circle cx="100" cy="100" r="98" fill="url(#bz'+id+')"/><circle cx="100" cy="100" r="94.5" style="fill:var(--ck-ring)"/><circle cx="100" cy="100" r="92.5" fill="url(#fc'+id+')"/>'+
+    '<path d="'+arc(135,405,82)+'" fill="none" style="stroke:var(--ck-track)" stroke-width="1"/>';
   for(const z of g.zones||[])h+='<path d="'+arc(ang(z[0]),ang(z[1]),84.5)+'" fill="none" stroke="'+(z[2]==='bad'?'#b4442f':'#b58a2c')+'" stroke-width="4"/>';
   const n=Math.round((g.max-g.min)/g.step),sub=big?5:2;
   for(let i=0;i<=n*sub;i++){const v=g.min+i*g.step/sub,a=ang(v),major=i%sub===0,[x1,y1]=pt(a,major?72:77),[x2,y2]=pt(a,82);
-    h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(major?'#e6dfcf':'#59625c')+'" stroke-width="'+(major?1.6:.8)+'"/>';
+    h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="stroke:var(--ck-'+(major?'tick':'minor')+')" stroke-width="'+(major?1.6:.8)+'"/>';
     if(major){const [tx,ty]=pt(a,big?61:59),lab=g.k?v:gConv(g,v);h+='<text class="num" x="'+tx+'" y="'+ty+'"'+(big?'':' style="font-size:12px"')+'>'+(Math.abs(lab)>=100?Math.round(lab/5)*5:Math.round(lab*10)/10)+'</text>';}}
   const SHORT={'Battery / charging':'Battery','Engine load':'Load','Oil temperature':'Oil temp','Manifold pressure':'Manifold','Fuel level':'Fuel'};
   h+='<text class="ttl" x="100" y="'+(big?72:68)+'"'+(big?'':' style="font-size:11px;letter-spacing:2px"')+'>'+esc((big?g.t:(SHORT[g.t]||g.t)).toUpperCase())+'</text><text class="val" x="100" y="'+(big?146:148)+'"'+(big?'':' style="font-size:22px"')+'>–</text><text class="unit" x="100" y="'+(big?163:165)+'">'+esc(g.k?'RPM':gUnit(g).toUpperCase())+'</text>'+
     '<g class="ndl" style="transform:rotate(135deg)"><path d="M84 100L100 97.2L176 99.3L176 100.7L100 102.8Z" fill="#d9532f"/><path d="M100 99.2L176 99.6L176 100.4L100 100.8Z" fill="#ff9a78"/></g>'+
-    '<circle cx="100" cy="100" r="9" fill="url(#bz'+id+')"/><circle cx="100" cy="100" r="5.5" fill="#0b0d0c"/></svg>';
+    '<circle cx="100" cy="100" r="9" fill="url(#bz'+id+')"/><circle cx="100" cy="100" r="5.5" style="fill:var(--ck-ring)"/></svg>';
   return {h,ang};
 }
 /* The car picture can be replaced with one chosen on this device. It is kept only in this browser's storage. */
@@ -1967,10 +2020,10 @@ function ckPhotoScene(){
   const im='<image href="'+c.src+'" width="'+c.w+'" height="'+c.h+'"/>';
   return '<svg viewBox="0 0 400 176"><defs><clipPath id="ckc"><rect x="0" y="0" width="400" height="176"/></clipPath>'+
     c.wheels.map((w,i)=>'<clipPath id="ckwc'+i+'"><circle cx="'+w[0].toFixed(1)+'" cy="'+w[1].toFixed(1)+'" r="'+c.r.toFixed(1)+'"/></clipPath>').join('')+'</defs><g clip-path="url(#ckc)">'+
-    '<g id="ckFar" opacity=".5"><path d="M0 132Q60 96 120 124T240 118T400 132T520 124T640 118T800 132V150H0Z" fill="#151c19"/></g>'+
-    '<rect x="0" y="149" width="400" height="27" fill="#0c0f0e"/><line x1="0" y1="149.5" x2="400" y2="149.5" stroke="#2c3431"/>'+
-    '<g id="ckRoad">'+Array.from({length:13},(_,i)=>'<rect x="'+(i*40-40)+'" y="161" width="20" height="2.2" fill="#6f6247"/>').join('')+'</g>'+
-    '<ellipse cx="200" cy="151" rx="172" ry="5" fill="#000" opacity=".55"/>'+
+    '<g id="ckFar" opacity=".5"><path d="M0 132Q60 96 120 124T240 118T400 132T520 124T640 118T800 132V150H0Z" style="fill:var(--ck-dune)"/></g>'+
+    '<rect x="0" y="149" width="400" height="27" style="fill:var(--ck-ground)"/><line x1="0" y1="149.5" x2="400" y2="149.5" style="stroke:var(--ck-line)"/>'+
+    '<g id="ckRoad">'+Array.from({length:13},(_,i)=>'<rect x="'+(i*40-40)+'" y="161" width="20" height="2.2" style="fill:var(--ck-dash)"/>').join('')+'</g>'+
+    '<ellipse cx="200" cy="151" rx="172" ry="5" fill="#000" style="opacity:var(--ck-shadow)"/>'+
     '<g id="ckBody"><g id="ckPhoto" transform="'+tf+'">'+im+
       c.wheels.map((w,i)=>'<g clip-path="url(#ckwc'+i+')"><g class="ck-wheel" data-c="'+w[0].toFixed(1)+' '+w[1].toFixed(1)+'">'+im+'</g></g>').join('')+
       (CK.pick!=null?c.wheels.map(w=>'<circle cx="'+w[0].toFixed(1)+'" cy="'+w[1].toFixed(1)+'" r="'+c.r.toFixed(1)+'" fill="none" stroke="#c8a96a" stroke-width="'+(2/k).toFixed(1)+'" stroke-dasharray="'+(6/k).toFixed(1)+'"/>').join(''):'')+
@@ -1983,10 +2036,10 @@ function ckScene(){ // an original, generic SUV; wheels, road and body are anima
   return '<svg viewBox="0 0 400 176"><defs><linearGradient id="ckb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset=".5" stop-color="#b3bac0"/><stop offset="1" stop-color="#6d757c"/></linearGradient>'+
     '<linearGradient id="ckw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a44"/><stop offset="1" stop-color="#0d1317"/></linearGradient>'+
     '<clipPath id="ckc"><rect x="0" y="0" width="400" height="176"/></clipPath></defs><g clip-path="url(#ckc)">'+
-    '<g id="ckFar" opacity=".5"><path d="M0 132Q60 96 120 124T240 118T400 132T520 124T640 118T800 132V150H0Z" fill="#151c19"/></g>'+
-    '<rect x="0" y="149" width="400" height="27" fill="#0c0f0e"/><line x1="0" y1="149.5" x2="400" y2="149.5" stroke="#2c3431"/>'+
-    '<g id="ckRoad">'+Array.from({length:13},(_,i)=>'<rect x="'+(i*40-40)+'" y="161" width="20" height="2.2" fill="#6f6247"/>').join('')+'</g>'+
-    '<ellipse cx="200" cy="151" rx="172" ry="5" fill="#000" opacity=".55"/>'+
+    '<g id="ckFar" opacity=".5"><path d="M0 132Q60 96 120 124T240 118T400 132T520 124T640 118T800 132V150H0Z" style="fill:var(--ck-dune)"/></g>'+
+    '<rect x="0" y="149" width="400" height="27" style="fill:var(--ck-ground)"/><line x1="0" y1="149.5" x2="400" y2="149.5" style="stroke:var(--ck-line)"/>'+
+    '<g id="ckRoad">'+Array.from({length:13},(_,i)=>'<rect x="'+(i*40-40)+'" y="161" width="20" height="2.2" style="fill:var(--ck-dash)"/>').join('')+'</g>'+
+    '<ellipse cx="200" cy="151" rx="172" ry="5" fill="#000" style="opacity:var(--ck-shadow)"/>'+
     '<g id="ckCar"><g id="ckBody">'+
       '<path d="M38 124L38 92Q38 84 44 78L60 48Q63 43 72 43L246 43Q256 43 262 49L292 77L346 84Q364 87 367 100L368 124Z" fill="url(#ckb)"/>'+
       '<path d="M38 112L368 112L368 124L38 124Z" fill="#23292c"/>'+
@@ -2000,13 +2053,13 @@ function buildCockpit(){
   CK.small=CK.small||ckLoad();
   const big=p=>{const g=DASH.find(x=>x.p===p),r=ckGauge(g,true);return '<div class="ck-big'+(p===0x0D?' tap':'')+'" data-ck="'+p+'">'+r.h+'</div>';};
   if(CK.car===undefined)CK.car=ckCarLoad();
-  let h=big(0x0C)+'<div class="ck-center"><div class="ck-top"><span id="ckInfo">'+(CK.pick!=null?'Tap the centre of the '+(CK.pick?'front':'rear')+' wheel':'RoverScope')+'</span><b id="ckClock"></b></div><div class="ck-scene">'+ckScene()+
+  let h=big(0x0C)+'<div class="ck-center"><div class="ck-top"><span id="ckInfo">'+(CK.pick!=null?'Tap the centre of the '+(CK.pick?'front':'rear')+' wheel':'RoverScope')+'</span><b id="ckClock"></b><span class="ck-mode" id="ckMode"></span></div><div class="ck-scene">'+ckScene()+
     '<div id="ckMenu"><button data-m="pick">Use my own picture</button>'+(CK.car?'<button data-m="wheels">Set wheel positions</button><button data-m="reset">Back to the built-in car</button>':'')+'<button data-m="close">Close</button></div></div>'+
     '<div><div class="ck-odo" id="ckOdo"></div><div class="ck-fuel" id="ckFuel"><span>E</span><div class="bar"><i></i></div><span>F</span><b>–</b></div></div></div>'+big(0x0D)+'<div class="ck-row">';
   CK.small.forEach((p,i)=>{const g=DASH.find(x=>x.p===p)||DASH[2];h+='<div class="ck-small" data-ck="'+g.p+'" data-slot="'+i+'">'+ckGauge(g,false).h+'</div>';});
   c.innerHTML=h+'</div>';
   for(const d of c.querySelectorAll('[data-ck]')){const p=d.dataset.ck==='V'?'V':+d.dataset.ck,g=DASH.find(x=>x.p===p);d._g=g;d._ang=v=>135+270*Math.max(0,Math.min(1,(v-g.min)/(g.max-g.min)));}
-  ckOdoPaint();Object.keys(S.latest).forEach(k=>ckPaint(k==='V'?'V':+k));
+  ckOdoPaint();themeApply();Object.keys(S.latest).forEach(k=>ckPaint(k==='V'?'V':+k));
 }
 function ckOdoPaint(){
   const o=$('#ckOdo');if(!o)return;
@@ -2046,7 +2099,7 @@ function ckFrame(t){
     document.getElementById('ckFar').setAttribute('transform','translate('+(-CK.far).toFixed(1)+' 0)');
     const br=document.getElementById('ckBrake');if(br)br.setAttribute('opacity',CK.acc<-1.2?1:(S.connected&&CK.v<.3?.55:.2));
   }
-  const ck=document.getElementById('ckClock');if(ck){const n=new Date(),s=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');if(ck.textContent!==s)ck.textContent=s;}
+  const ck=document.getElementById('ckClock');if(ck){const n=new Date(),s=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');if(ck.textContent!==s){ck.textContent=s;themeApply();}}
   requestAnimationFrame(ckFrame);
 }
 function ckWire(){
@@ -2066,6 +2119,7 @@ function ckWire(){
       buildCockpit();return;
     }
     if(sc){$('#ckMenu').classList.toggle('on');return;}
+    if(e.target.closest('.ck-top')){themeCycle();return;} // tap the clock: auto / day / night
     if(sm){ // tap a small dial to change what it shows
       const list=CK_CHOICES().map(g=>g.p),slot=+sm.dataset.slot,cur=CK.small[slot];let i=list.indexOf(cur);
       for(let n=0;n<list.length;n++){i=(i+1)%list.length;if(!CK.small.includes(list[i])){CK.small[slot]=list[i];break;}}
@@ -2433,6 +2487,61 @@ async function readOneModule(mod){
   }
   return {ok:false,why:'This module holds more fault codes than the adapter can transfer in one answer.'};
 }
+/* ---- data finder: which identifiers a module answers, and which change ---- */
+const FIND={found:new Map(),a:null,b:null,key:null};
+const FIND_LIKELY=[[0xD000,0xDFFF],[0x1900,0x1FFF],[0xC000,0xCFFF],[0x3000,0x3FFF],[0xF100,0xF1FF]]; // where this car's other modules keep data; a guess for any one module
+const h4=n=>n.toString(16).toUpperCase().padStart(4,'0');
+function findMods(){const sel=$('#fMod'),mods=S.modules||[],cur=sel.value;sel.innerHTML=mods.map(m=>'<option value="'+m.key+'">'+esc(modName(m))+'</option>').join('');
+  if(mods.some(m=>m.key===cur))sel.value=cur;else{const sus=mods.find(m=>/suspension/i.test(modName(m)));if(sus)sel.value=sus.key;}
+  findLoad();findButtons();}
+function findButtons(busy){const ok=S.connected&&(S.modules||[]).length&&!busy;$('#fSweep').disabled=!ok;$('#fStop').disabled=!busy;$('#fA').disabled=!ok||!FIND.found.size;$('#fB').disabled=!ok||!FIND.a;$('#fSave').disabled=!FIND.found.size;}
+function findStore(){try{localStorage.setItem('rs.find.'+FIND.key,JSON.stringify([...FIND.found].map(([d,b])=>[d,b])));}catch(e){}}
+function findLoad(){const k=$('#fMod').value;if(k===FIND.key)return;FIND.key=k;FIND.found=new Map();FIND.a=FIND.b=null;
+  try{const a=JSON.parse(localStorage.getItem('rs.find.'+k)||'[]');for(const [d,b] of a)FIND.found.set(d,b);}catch(e){}
+  findRender();if(FIND.found.size)$('#fMsg').textContent=FIND.found.size+' reading(s) remembered from an earlier search of this module.';}
+async function findRead(addr,did){
+  const r=await S.elm.send([0x22,did>>8,did&255],{physical:addr,timeoutMs:150,quiet:true}).catch(e=>{if(e.code==='capability')return [];throw e;});
+  return (r.length&&r[0].data[0]===0x62&&r[0].data[1]===(did>>8)&&r[0].data[2]===(did&255))?r[0].data.slice(3):null;
+}
+async function findSweep(){
+  const mod=(S.modules||[]).find(m=>m.key===$('#fMod').value);if(!mod)return;
+  const p=$('#fPreset').value,ranges=p==='likely'?FIND_LIKELY:p==='all'?[[0,0xFFFF]]:[[parseInt($('#fFrom').value,16)||0,Math.min(0xFFFF,parseInt($('#fTo').value,16)||0)]];
+  const total=ranges.reduce((a,r)=>a+Math.max(0,r[1]-r[0]+1),0);if(!total){$('#fMsg').textContent='Enter a valid range in hex, for example D000 to DFFF.';return;}
+  S.modStop=false;S.paused=true;findButtons(true);let done=0;const t0=Date.now();
+  try{
+    for(const [from,to] of ranges)for(let did=from;did<=to&&!S.modStop&&S.connected;did++){
+      const b=await findRead(mod.addr,did);if(b){FIND.found.set(did,b);if(FIND.found.size%5===0){findRender();findStore();}}
+      if(++done%20===0){const rate=done/((Date.now()-t0)/1000),left=(total-done)/rate;$('#fMsg').textContent='Searching '+h4(did)+' — '+done+' of '+total+' checked, '+FIND.found.size+' reading(s) found, about '+(left>90?Math.round(left/60)+' min':Math.round(left)+' s')+' left.';}
+    }
+    $('#fMsg').textContent=(S.modStop?'Stopped. ':'Search complete. ')+FIND.found.size+' reading(s) found in '+modName(mod)+'. Now capture “before”, change something on the car (for example raise the suspension), and capture “after”.';
+  }catch(e){$('#fMsg').textContent='Search stopped: '+e.message;}
+  findStore();findRender();S.paused=!!S.userPause;findButtons(false);
+}
+async function findCapture(which){
+  const mod=(S.modules||[]).find(m=>m.key===$('#fMod').value);if(!mod)return;S.modStop=false;S.paused=true;findButtons(true);const snap=new Map();let n=0;
+  try{for(const did of FIND.found.keys()){if(S.modStop)break;const b=await findRead(mod.addr,did);if(b)snap.set(did,b);if(++n%10===0)$('#fMsg').textContent='Reading '+n+' of '+FIND.found.size+'…';}
+    FIND[which]=snap;if(which==='a')FIND.b=null;
+    $('#fMsg').textContent=which==='a'?'“Before” captured. Change one thing on the car, wait for it to settle, then capture “after”.':'“After” captured. Readings that changed are listed first.';
+  }catch(e){$('#fMsg').textContent='Capture stopped: '+e.message;}
+  findRender();S.paused=!!S.userPause;findButtons(false);
+}
+function findNum(b){if(!b||b.length>4||!b.length)return '';let u=0;for(const x of b)u=u*256+x;const bits=b.length*8,sgn=u>=2**(bits-1)?u-2**bits:u;return sgn===u?String(u):u+' (signed '+sgn+')';}
+function findRender(){
+  const o=$('#fOut');if(!FIND.found.size){o.innerHTML='';return;}
+  const rows=[...FIND.found.keys()].sort((x,y)=>x-y).map(did=>{const a=FIND.a&&FIND.a.get(did),b=FIND.b&&FIND.b.get(did),base=FIND.found.get(did),ch=!!(a&&b&&D.hex(a)!==D.hex(b));return {did,a,b,base,ch};});
+  rows.sort((x,y)=>(y.ch-x.ch)||(x.did-y.did));const nch=rows.filter(r=>r.ch).length;
+  o.innerHTML='<div class="card">'+(FIND.b?'<div style="margin-bottom:8px"><b class="'+(nch?'ok':'warn')+'">'+nch+' reading(s) changed</b> between the two captures.'+(nch?' Send me this list and I can tell you which look like ride height.':' Try again with a bigger change, or search a wider range.')+'</div>':'')+
+    '<table><tr><th>Identifier</th><th>'+(FIND.a?'Before':'Value')+'</th>'+(FIND.b?'<th>After</th>':'')+'<th>As a number</th></tr>'+
+    rows.slice(0,400).map(r=>{const v1=r.a||r.base,v2=r.b;return '<tr'+(r.ch?' style="background:rgba(63,185,80,.10)"':'')+'><td class="code" style="font-size:13px">'+h4(r.did)+'</td><td style="font-family:ui-monospace,Menlo,monospace">'+D.hex(v1).slice(0,48)+(v1.length>24?'…':'')+'</td>'+
+      (FIND.b?'<td style="font-family:ui-monospace,Menlo,monospace">'+(v2?D.hex(v2).slice(0,48):'—')+'</td>':'')+'<td>'+esc(findNum(v1))+(r.ch&&v2?' → '+esc(findNum(v2)):'')+'</td></tr>';}).join('')+
+    '</table>'+(rows.length>400?'<div class="mute">Showing the first 400 of '+rows.length+'; the download has them all.</div>':'')+'</div>';
+}
+function findSave(){
+  const L=['RoverScope data finder — '+($('#fMod').selectedOptions[0]||{}).textContent,'Generated '+new Date().toString(),'','identifier,before,after,changed'];
+  for(const did of [...FIND.found.keys()].sort((x,y)=>x-y)){const a=(FIND.a&&FIND.a.get(did))||FIND.found.get(did),b=FIND.b&&FIND.b.get(did);L.push(h4(did)+','+D.hex(a)+','+(b?D.hex(b):'')+','+(b&&D.hex(a)!==D.hex(b)?'yes':''));}
+  download('roverscope-finder-'+FIND.key+'.csv',L.join('\n'),'text/csv');
+}
+
 /* ---- guarded per-module clear ---- */
 function clearLocks(mod){
   // Engine and transmission lose learned values on a clear, so those need the engine off.
@@ -2523,9 +2632,11 @@ $('#modOut').onclick=e=>{const b=e.target.closest('button[data-act]');if(!b||b.d
   if(!mod||!S.connected)return;
   if(b.dataset.act==='ask'||b.dataset.act==='recheck'){const prev=(S.modules||[]).find(x=>x.key===S.clearAsk);S.clearAsk=null;if(prev&&prev!==mod)moduleCard(prev);askClear(mod);}
   else if(b.dataset.act==='do')doClear(mod);};
+$('#fSweep').onclick=findSweep;$('#fStop').onclick=()=>{S.modStop=true;};$('#fA').onclick=()=>findCapture('a');$('#fB').onclick=()=>findCapture('b');$('#fSave').onclick=findSave;$('#fMod').onchange=()=>{findLoad();findButtons();};
+$('#fPreset').onchange=()=>{const c=$('#fPreset').value==='custom';$('#fFrom').disabled=$('#fTo').disabled=!c;};$('#fFrom').disabled=$('#fTo').disabled=true;
 $('#bMod').onclick=scanModules;$('#bModDtc').onclick=readModuleCodes;$('#bModStop').onclick=()=>{S.modStop=true;};
 const guard=fn=>async()=>{S.paused=true;try{await fn();}catch(e){flash('That did not work: '+e.message);}S.paused=!!S.userPause;};
-$('#nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;S.tab=t;$$('#nav button').forEach(b=>b.classList.toggle('act',b===e.target));$$('main section').forEach(s=>s.classList.toggle('act',s.id===t));};
+$('#nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;S.tab=t;if(t==='finder')findMods();$$('#nav button').forEach(b=>b.classList.toggle('act',b===e.target));$$('main section').forEach(s=>s.classList.toggle('act',s.id===t));};
 $('#bBle').onclick=()=>connect('ble');$('#bSer').onclick=()=>connect('serial');$('#bDemo').onclick=()=>connect('demo');$('#bDis').onclick=disconnect;
 $('#bScan').onclick=fullScan;$('#bReport').onclick=report;$('#bCsv').onclick=csv;
 $('#bPoll').onclick=()=>{S.userPause=!S.userPause;S.paused=S.userPause;$('#bPoll').textContent=S.userPause?'Resume':'Pause';};
