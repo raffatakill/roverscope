@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoverScope Drive</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c232d;--line:#2a323d;--text:#e6edf3;--mute:#8b98a8;--acc:#f0a030;--ok:#3fb950;--warn:#d9a514;--bad:#f85149;--info:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:18px;margin:0;letter-spacing:.5px}h1 span{color:var(--acc)}
+h2{font-size:15px;margin:0 0 10px}h3{font-size:13px;margin:14px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;border:1px solid var(--line);color:var(--mute)}
+.pill.on{color:var(--ok);border-color:var(--ok)}.pill.demo{color:var(--acc);border-color:var(--acc)}
+.sp{flex:1}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 13px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--mute)}button.pri{background:var(--acc);color:#1a1205;border-color:var(--acc);font-weight:600}
+button.danger{border-color:var(--bad);color:var(--bad)}button:disabled{opacity:.4;cursor:not-allowed}
+nav{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--mute);padding:10px 12px;white-space:nowrap}
+nav button.act{color:var(--text);border-bottom-color:var(--acc)}
+main{padding:18px 20px;max-width:1200px;margin:0 auto}
+section{display:none}section.act{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .n{color:var(--mute);font-size:12px;min-height:17px}.tile .v{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile .u{font-size:13px;color:var(--mute);margin-left:4px;font-weight:400}
+.tile .mm{font-size:11px;color:var(--mute)}
+.bar{height:5px;background:var(--panel2);border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0}
+canvas.spark{width:100%;height:34px;margin-top:6px;display:block}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500;font-size:12px}
+.code{font:600 15px ui-monospace,Menlo,monospace;color:var(--acc)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--line);color:var(--mute);margin-right:4px}
+.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.warn{color:var(--warn);border-color:var(--warn)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.info{color:var(--info);border-color:var(--info)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.info{color:var(--info)}.mute{color:var(--mute)}
+.chk{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.chk:last-child{border:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:var(--mute)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.info{background:var(--info)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute);cursor:pointer;user-select:none}
+.chip.on{border-color:var(--acc);color:var(--acc)}
+#term{background:#06090d;border:1px solid var(--line);border-radius:8px;height:340px;overflow:auto;padding:10px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+#term .tx{color:var(--info)}#term .at{color:var(--mute)}#term .er{color:var(--bad)}
+input[type=text],input[type=number]{background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px 10px;font:inherit}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note{border-left:3px solid var(--acc);padding:8px 12px;background:var(--panel2);border-radius:0 8px 8px 0;margin:10px 0}
+ul{margin:4px 0 0;padding-left:18px}li{margin:2px 0}
+
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:14px}
+.dash.big{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.gauge{background:radial-gradient(circle at 50% 45%,#1d2530,#0f141b 75%);border:1px solid var(--line);border-radius:14px;padding:8px 8px 2px}
+.gauge svg{display:block;width:100%;height:auto}
+.gauge .needle{transition:transform .28s cubic-bezier(.3,.9,.4,1);transform-origin:100px 100px}
+.gauge text{fill:var(--mute);font-size:9px;text-anchor:middle;dominant-baseline:middle}
+.gauge .val{fill:var(--text);font-size:21px;font-weight:600}.gauge .unit{font-size:8.5px}.gauge .title{font-size:9.5px;fill:var(--text)}
+
+/* Drive mode: gauges only, sized for an in-car landscape screen */
+#driveOverlay{display:none}
+body.drive nav,body.drive #dashHint,body.drive #bSer,body.drive h1{display:none}
+body.drive header{padding:6px 12px;gap:8px;background:transparent;border:0;position:fixed;top:0;left:0;right:0;z-index:5;pointer-events:none}
+body.drive header>*{pointer-events:auto}
+body.drive header button{padding:5px 10px;font-size:12px;opacity:.55}
+body.drive.live #bBle,body.drive.live #bDemo{display:none}
+body.drive:not(.live) #bDis{display:none}
+body.drive main{padding:34px 10px 6px;max-width:none}
+body.drive main section{display:none!important}body.drive main section#dash{display:block!important}
+body.drive .dash{gap:8px;margin-bottom:8px}
+body.drive .dash.big{grid-template-columns:1fr 1fr}
+body.drive .dash.big .gauge svg{max-height:calc(62vh - 30px)}
+body.drive #dashSmall{grid-template-columns:repeat(5,1fr)}
+body.drive #dashSmall .gauge:nth-child(n+6){display:none}
+body.drive #dashSmall .gauge svg{max-height:calc(34vh - 30px)}
+body.drive #msg{position:fixed;bottom:0;left:0;right:0;z-index:6;text-align:center}
+body.drive:not(.live) #driveOverlay{display:flex;position:fixed;inset:0;z-index:4;background:rgba(8,11,15,.82);flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#driveOverlay button.go{font-size:30px;padding:26px 54px;border-radius:16px;background:var(--acc);color:#1a1205;border:0;font-weight:700}
+#driveOverlay .sub{color:var(--mute);font-size:15px;text-align:center;max-width:520px}
+#msg{padding:9px 20px;background:#2b1d0a;color:#f3c77a;border-bottom:1px solid var(--line);display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rover<span>Scope</span></h1>
+  <span id="status" class="pill">Not connected</span>
+  <span id="proto" class="pill" style="display:none"></span>
+  <span class="sp"></span>
+  <button id="bBle" class="pri">Connect Bluetooth</button>
+  <button id="bSer">Connect serial</button>
+  <button id="bDemo">Demo mode</button>
+  <button id="bDis" disabled>Disconnect</button>
+</header>
+<div id="msg"></div>
+<div id="driveOverlay"><button class="go" id="bDriveGo">Connect to car</button><div class="sub" id="driveSub">Ignition on, then tap. Pick the OBD adapter if Chrome asks.</div></div>
+<nav id="nav">
+  <button data-t="overview" class="act">Overview</button>
+  <button data-t="dash">Dashboard</button>
+  <button data-t="live">Live data</button>
+  <button data-t="dtc">Trouble codes</button>
+  <button data-t="freeze">Freeze frame</button>
+  <button data-t="ready">Readiness</button>
+  <button data-t="health">Health check</button>
+  <button data-t="vehicle">Vehicle</button>
+  <button data-t="modules">Modules</button>
+  <button data-t="terminal">Terminal</button>
+</nav>
+<main>
+
+<section id="overview" class="act">
+  <div class="card" id="intro">
+    <h2>Before you connect</h2>
+    <ul>
+      <li>Ignition on (engine running for live data). Adapter plugged in and powered.</li>
+      <li>Unlink or quit MAXOBD first — the adapter talks to one app at a time.</li>
+      <li>Press <b>Connect Bluetooth</b> and pick the adapter in Chrome's list (often named KONNWEI, OBDII, V-LINK or similar). For an older non-BLE adapter paired in macOS, use <b>Connect serial</b>.</li>
+      <li>No car nearby? <b>Demo mode</b> runs everything against a simulated vehicle.</li>
+    </ul>
+  </div>
+  <div class="row" style="margin-bottom:14px">
+    <button id="bScan" class="pri" disabled>Run full scan</button>
+    <button id="bReport" disabled>Download report</button>
+    <span id="scanMsg" class="mute"></span>
+  </div>
+  <div class="grid" id="ovTiles"></div>
+  <div class="card" style="margin-top:14px"><h2>Summary</h2><div id="ovSum" class="mute">Connect and run a full scan to see the vehicle summary.</div></div>
+</section>
+
+<section id="dash">
+  <div id="dashHint" class="card mute">Connect to the vehicle to bring the gauges to life. While this tab is open only the gauge sensors are polled, so the needles update as fast as the adapter allows.</div>
+  <div id="dashBig" class="dash big"></div>
+  <div id="dashSmall" class="dash"></div>
+</section>
+
+<section id="live">
+  <div class="card">
+    <div class="row"><h2 style="margin:0">Sensors</h2><span class="sp"></span>
+      <button id="bPoll" disabled>Pause</button><button id="bCsv" disabled>Download log (CSV)</button>
+      <button id="bUnits">Units: metric</button></div>
+    <div class="mute" style="margin:6px 0 10px">Pick what to watch. Fewer sensors refresh faster.</div>
+    <div class="chips" id="pidChips"><span class="mute">Connect to see the sensors this vehicle supports.</span></div>
+  </div>
+  <div class="grid" id="liveTiles"></div>
+</section>
+
+<section id="dtc">
+  <div class="row" style="margin-bottom:14px">
+    <button id="bDtc" class="pri" disabled>Read trouble codes</button>
+    <button id="bClr" class="danger" disabled>Clear codes…</button>
+  </div>
+  <div class="card" id="clrBox" style="display:none;border-color:var(--bad)">
+    <h2 class="bad">Clear all emission-related codes?</h2>
+    <div>This switches the engine warning light off, erases the freeze frame and resets every readiness monitor. It does not fix the fault — a real problem will bring the code back. Do it with the ignition on and the engine off. Download a report first if you want a record.</div>
+    <div class="row" style="margin-top:10px"><button id="bClrYes" class="danger">Yes, clear codes</button><button id="bClrNo">Cancel</button></div>
+  </div>
+  <div id="dtcOut"><div class="card mute">No codes read yet.</div></div>
+</section>
+
+<section id="freeze">
+  <div class="row" style="margin-bottom:14px"><button id="bFrz" class="pri" disabled>Read freeze frame</button></div>
+  <div id="frzOut"><div class="card mute">The freeze frame is the sensor snapshot the engine computer saved at the moment a fault was logged.</div></div>
+</section>
+
+<section id="ready">
+  <div class="row" style="margin-bottom:14px"><button id="bRdy" class="pri" disabled>Read readiness</button></div>
+  <div id="rdyOut"><div class="card mute">Readiness monitors show which self-tests the vehicle has completed since codes were last cleared.</div></div>
+</section>
+
+<section id="health">
+  <div class="row" style="margin-bottom:14px"><button id="bHealth" class="pri" disabled>Run health check</button>
+    <span class="mute">Best with the engine warm and idling for a minute or two.</span></div>
+  <div id="healthOut"><div class="card mute">Checks live readings against general rules of thumb and tells you what to look at next.</div></div>
+</section>
+
+<section id="vehicle">
+  <div class="row" style="margin-bottom:14px"><button id="bVeh" class="pri" disabled>Read vehicle information</button>
+    <label class="mute">Engine size (L) <input id="disp" type="number" step="0.1" min="0.6" max="8" value="4.2" style="width:80px"></label></div>
+  <div id="vehOut"><div class="card mute">VIN, calibration IDs, protocol and adapter details.</div></div>
+</section>
+
+<section id="modules">
+  <div class="row" style="margin-bottom:14px"><button id="bMod" class="pri" disabled>Scan for modules</button><button id="bModDtc" disabled>Read fault codes from every module</button><button id="bModStop" disabled>Stop</button><span id="modMsg" class="mute"></span></div>
+  <div id="modOut"><div class="card mute">Asks every diagnostic address on this CAN bus whether a control module is there (a harmless "tester present" message), then reads each responder's VIN and part number where it offers them. Then <b>Read fault codes</b> asks each module for its own stored faults and the snapshot saved with each one (odometer, voltage and, for the engine, the running conditions) — this reaches codes the standard engine-code read cannot see. Scanning and reading change nothing on the car; clearing a module's codes is a separate, confirmed step with safety checks. A scan takes a minute or two on a Bluetooth adapter; live data pauses meanwhile.</div></div>
+</section>
+
+<section id="terminal">
+  <div class="card">
+    <div class="row"><input id="termIn" type="text" placeholder="Hex request, e.g. 010C or 22F190 — or an AT command such as ATRV" style="flex:1"><button id="bSend" disabled>Send</button><button id="bTermClr">Clear</button></div>
+    <div class="mute" style="margin:6px 0">Every request and answer, per module. Hex requests go to all modules. Services that change something on the vehicle (clear, reset, write, actuator and routine control) are blocked here.</div>
+    <div id="term"></div>
+  </div>
+</section>
+</main>
+
+<script>window.DRIVE=true</script>
+<script id="diag-core">
+"use strict";
+var Diag = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/index.ts
+  var index_exports = {};
+  __export(index_exports, {
+    BleByteLink: () => BleByteLink,
+    DiagError: () => DiagError,
+    DtcStatus: () => DtcStatus,
+    ElmDriver: () => ElmDriver,
+    ElmLink: () => ElmLink,
+    FC_CTS: () => FC_CTS,
+    FC_OVERFLOW: () => FC_OVERFLOW,
+    FC_WAIT: () => FC_WAIT,
+    Interlocks: () => Interlocks,
+    IsoTpEndpoint: () => IsoTpEndpoint,
+    IsoTpReassembler: () => IsoTpReassembler,
+    J2534: () => J2534,
+    J2534Link: () => J2534Link,
+    ManagedLink: () => ManagedLink,
+    MockBus: () => MockBus,
+    MockElm: () => MockElm,
+    NRC: () => NRC,
+    NegativeResponseError: () => NegativeResponseError,
+    OBD_FUNCTIONAL_11: () => OBD_FUNCTIONAL_11,
+    OBD_FUNCTIONAL_29: () => OBD_FUNCTIONAL_29,
+    Priority: () => Priority,
+    RequestQueue: () => RequestQueue,
+    SerialByteLink: () => SerialByteLink,
+    SoftIsoTpLink: () => SoftIsoTpLink,
+    UdsClient: () => UdsClient,
+    addr11: () => addr11,
+    addr29: () => addr29,
+    defaultAddressing: () => defaultAddressing,
+    defaultIsoTp: () => defaultIsoTp,
+    dtcCode: () => dtcCode,
+    evaluateInterlocks: () => evaluateInterlocks,
+    fromHex: () => fromHex,
+    hex: () => hex,
+    isFunctional: () => isFunctional,
+    parsePci: () => parsePci,
+    segment: () => segment,
+    sleep: () => sleep,
+    stMinMs: () => stMinMs
+  });
+
+  // src/types.ts
+  var isFunctional = (t) => t.functional === true;
+  var addr11 = (txId, label) => ({ txId, rxId: txId + 8, ext: false, label });
+  var addr29 = (ecu, tester = 241, label) => ({
+    txId: (416940032 | ecu << 8 | tester) >>> 0,
+    rxId: (416940032 | tester << 8 | ecu) >>> 0,
+    ext: true,
+    label
+  });
+  var OBD_FUNCTIONAL_11 = { functional: true, txId: 2015, ext: false };
+  var OBD_FUNCTIONAL_29 = { functional: true, txId: 417018865, ext: true };
+  var defaultAddressing = {
+    isResponseId: (id, ext) => ext ? (id & 4294901760) >>> 0 === 416940032 : id >= 1792 && id <= 2047 && (id & 8) !== 0,
+    sourceOf: (rxId, ext) => ext ? addr29(rxId & 255, rxId >>> 8 & 255) : addr11(rxId - 8)
+  };
+  var DiagError = class extends Error {
+    code;
+    constructor(code, message) {
+      super(message);
+      this.code = code;
+      this.name = "DiagError";
+    }
+  };
+  var hex = (b) => Array.from(b, (x) => x.toString(16).toUpperCase().padStart(2, "0")).join("");
+  var fromHex = (s) => {
+    const c = s.replace(/\s/g, "");
+    const out = new Uint8Array(c.length >> 1);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(c.substr(i * 2, 2), 16);
+    return out;
+  };
+  var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // src/isotp.ts
+  var defaultIsoTp = { padByte: 170, blockSize: 0, stMin: 0, nBs: 1e3, nCr: 1e3, maxWaitFrames: 10, maxRxLength: 65535 };
+  var FC_CTS = 0;
+  var FC_WAIT = 1;
+  var FC_OVERFLOW = 2;
+  function parsePci(d) {
+    if (!d.length) return null;
+    const t = d[0] >> 4, lo = d[0] & 15;
+    if (t === 0) return lo === 0 || lo > d.length - 1 ? null : { type: "SF", payload: d.subarray(1, 1 + lo) };
+    if (t === 1) {
+      if (d.length < 2) return null;
+      const short = lo << 8 | d[1];
+      if (short) return { type: "FF", total: short, payload: d.subarray(2) };
+      if (d.length < 6) return null;
+      return { type: "FF", total: (d[2] << 24 | d[3] << 16 | d[4] << 8 | d[5]) >>> 0, payload: d.subarray(6) };
+    }
+    if (t === 2) return { type: "CF", sn: lo, payload: d.subarray(1) };
+    if (t === 3) return d.length < 3 ? null : { type: "FC", status: lo, bs: d[1], stMin: d[2] };
+    return null;
+  }
+  function stMinMs(b) {
+    if (b <= 127) return b;
+    if (b >= 241 && b <= 249) return (b - 240) / 10;
+    return 127;
+  }
+  function pad(bytes, padByte) {
+    if (padByte !== null) while (bytes.length < 8) bytes.push(padByte);
+    return Uint8Array.from(bytes);
+  }
+  function segment(payload, padByte) {
+    const n = payload.length;
+    if (n <= 7) return [pad([n, ...payload], padByte)];
+    const out = [];
+    let off;
+    if (n <= 4095) {
+      out.push(Uint8Array.from([16 | n >> 8, n & 255, ...payload.subarray(0, 6)]));
+      off = 6;
+    } else {
+      out.push(Uint8Array.from([16, 0, n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255, ...payload.subarray(0, 2)]));
+      off = 2;
+    }
+    for (let sn = 1; off < n; off += 7, sn = sn + 1 & 15) out.push(pad([32 | sn, ...payload.subarray(off, off + 7)], padByte));
+    return out;
+  }
+  function startRx(total, first) {
+    const buf = new Uint8Array(total);
+    const n = Math.min(first.length, total);
+    buf.set(first.subarray(0, n));
+    return { total, buf, off: n, sn: 1, blockLeft: 0 };
+  }
+  function feedRx(rx, cf) {
+    if (cf.sn !== rx.sn) return "bad-sn";
+    const n = Math.min(cf.payload.length, rx.total - rx.off);
+    rx.buf.set(cf.payload.subarray(0, n), rx.off);
+    rx.off += n;
+    rx.sn = rx.sn + 1 & 15;
+    return rx.off >= rx.total ? "done" : "more";
+  }
+  var IsoTpReassembler = class {
+    open = /* @__PURE__ */ new Map();
+    push(id, data) {
+      const p = parsePci(data);
+      if (!p) return null;
+      if (p.type === "SF") return p.payload.slice();
+      if (p.type === "FF") {
+        this.open.set(id, startRx(p.total, p.payload));
+        return null;
+      }
+      if (p.type === "CF") {
+        const rx = this.open.get(id);
+        if (!rx) return null;
+        const r = feedRx(rx, p);
+        if (r === "more") return null;
+        this.open.delete(id);
+        return r === "done" ? rx.buf : null;
+      }
+      return null;
+    }
+  };
+  var IsoTpEndpoint = class {
+    constructor(sendFrame, txId, ext, cfg = {}) {
+      this.sendFrame = sendFrame;
+      this.txId = txId;
+      this.ext = ext;
+      this.cfg = { ...defaultIsoTp, ...cfg };
+    }
+    sendFrame;
+    txId;
+    ext;
+    txState = "idle";
+    rxState = "idle";
+    rx;
+    inbox = [];
+    waiter;
+    fcWaiter;
+    crTimer;
+    cfg;
+    tx(data) {
+      return this.sendFrame({ id: this.txId, ext: this.ext, data });
+    }
+    sendFc(status) {
+      return this.tx(pad([48 | status, this.cfg.blockSize, this.cfg.stMin], this.cfg.padByte));
+    }
+    /** Sends one complete message, honouring the peer's flow control. */
+    async send(payload) {
+      if (this.txState !== "idle") throw new DiagError("state", "ISO-TP transmit already in progress");
+      const frames = segment(payload, this.cfg.padByte);
+      try {
+        await this.tx(frames[0]);
+        let i = 1;
+        while (i < frames.length) {
+          this.txState = "wait_fc";
+          let fc = await this.waitFc();
+          for (let waits = 0; fc.status === FC_WAIT; waits++) {
+            if (waits >= this.cfg.maxWaitFrames) throw new DiagError("isotp", "Peer sent too many flow-control WAIT frames");
+            fc = await this.waitFc();
+          }
+          if (fc.status !== FC_CTS) throw new DiagError("isotp", "Peer reported receive buffer overflow");
+          this.txState = "sending_cf";
+          const gap = stMinMs(fc.stMin);
+          for (let left = fc.bs || Infinity; left > 0 && i < frames.length; left--, i++) {
+            if (gap) await new Promise((r) => setTimeout(r, gap));
+            await this.tx(frames[i]);
+          }
+        }
+      } finally {
+        this.txState = "idle";
+      }
+    }
+    waitFc() {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          this.fcWaiter = void 0;
+          reject(new DiagError("isotp", "No flow control from ECU (N_Bs timeout)"));
+        }, this.cfg.nBs);
+        this.fcWaiter = { resolve, reject, timer };
+      });
+    }
+    /** Resolves with the next complete message. `timeoutMs` covers the wait for its first frame only; Infinity waits forever. */
+    receive(timeoutMs) {
+      const ready = this.inbox.shift();
+      if (ready) return Promise.resolve(ready);
+      if (this.waiter) return Promise.reject(new DiagError("state", "ISO-TP receive already pending"));
+      return new Promise((resolve, reject) => {
+        this.waiter = { resolve, reject };
+        if (this.rxState === "idle" && Number.isFinite(timeoutMs)) this.waiter.timer = setTimeout(() => {
+          this.waiter = void 0;
+          reject(new DiagError("timeout", "No response from ECU"));
+        }, timeoutMs);
+      });
+    }
+    /** Completed messages not yet consumed. */
+    take() {
+      return this.inbox.shift();
+    }
+    drain() {
+      this.inbox.length = 0;
+    }
+    handleFrame(f) {
+      const p = parsePci(f.data);
+      if (!p) return;
+      switch (p.type) {
+        case "SF":
+          this.abortRx();
+          this.deliver(p.payload.slice());
+          break;
+        case "FF":
+          this.abortRx();
+          if (p.total > this.cfg.maxRxLength) {
+            void this.sendFc(FC_OVERFLOW);
+            return;
+          }
+          this.rx = startRx(p.total, p.payload);
+          this.rx.blockLeft = this.cfg.blockSize || Infinity;
+          this.rxState = "receiving";
+          if (this.waiter?.timer) {
+            clearTimeout(this.waiter.timer);
+            this.waiter.timer = void 0;
+          }
+          this.armCr();
+          void this.sendFc(FC_CTS);
+          break;
+        case "CF": {
+          if (!this.rx) return;
+          const r = feedRx(this.rx, p);
+          if (r === "bad-sn") {
+            this.failRx(new DiagError("isotp", "Consecutive frame out of sequence"));
+            return;
+          }
+          if (r === "done") {
+            const msg = this.rx.buf;
+            this.abortRx();
+            this.deliver(msg);
+            return;
+          }
+          this.armCr();
+          if (--this.rx.blockLeft === 0) {
+            this.rx.blockLeft = this.cfg.blockSize || Infinity;
+            void this.sendFc(FC_CTS);
+          }
+          break;
+        }
+        case "FC":
+          if (this.fcWaiter) {
+            const w = this.fcWaiter;
+            this.fcWaiter = void 0;
+            clearTimeout(w.timer);
+            w.resolve(p);
+          }
+          break;
+      }
+    }
+    armCr() {
+      clearTimeout(this.crTimer);
+      this.crTimer = setTimeout(() => this.failRx(new DiagError("isotp", "ECU stopped mid-message (N_Cr timeout)")), this.cfg.nCr);
+    }
+    abortRx() {
+      clearTimeout(this.crTimer);
+      this.rx = void 0;
+      this.rxState = "idle";
+    }
+    failRx(e) {
+      this.abortRx();
+      const w = this.waiter;
+      if (w) {
+        this.waiter = void 0;
+        clearTimeout(w.timer);
+        w.reject(e);
+      }
+    }
+    deliver(msg) {
+      const w = this.waiter;
+      if (w) {
+        this.waiter = void 0;
+        clearTimeout(w.timer);
+        w.resolve(msg);
+      } else this.inbox.push(msg);
+    }
+    /** Cancels everything in flight (used on link close / recovery). */
+    reset(reason = "Link reset") {
+      this.failRx(new DiagError("transport", reason));
+      if (this.fcWaiter) {
+        const w = this.fcWaiter;
+        this.fcWaiter = void 0;
+        clearTimeout(w.timer);
+        w.reject(new DiagError("transport", reason));
+      }
+      this.drain();
+    }
+  };
+
+  // src/softLink.ts
+  var SoftIsoTpLink = class {
+    constructor(bus, isotp = {}, scheme = defaultAddressing) {
+      this.bus = bus;
+      this.isotp = isotp;
+      this.scheme = scheme;
+    }
+    bus;
+    isotp;
+    scheme;
+    caps = { kind: "soft-isotp", maxTxLength: 4095, pendingAware: true, functional: true };
+    eps = /* @__PURE__ */ new Map();
+    unsub;
+    collecting = null;
+    async open() {
+      this.unsub ??= this.bus.onFrame((f) => this.route(f));
+    }
+    async close() {
+      this.unsub?.();
+      this.unsub = void 0;
+      for (const { ep } of this.eps.values()) ep.reset("Link closed");
+      this.eps.clear();
+    }
+    key = (rxId, ext) => (ext ? "x" : "s") + rxId.toString(16);
+    endpoint(addr) {
+      const k = this.key(addr.rxId, addr.ext);
+      let e = this.eps.get(k);
+      if (!e) {
+        e = { ep: new IsoTpEndpoint((f) => this.bus.send(f), addr.txId, addr.ext, this.isotp), addr };
+        this.eps.set(k, e);
+      }
+      return e;
+    }
+    route(f) {
+      const k = this.key(f.id, f.ext);
+      let e = this.eps.get(k);
+      if (this.collecting && this.collecting.ext === f.ext && this.scheme.isResponseId(f.id, f.ext)) {
+        e ??= this.endpoint(this.scheme.sourceOf(f.id, f.ext));
+        this.collecting.seen.add(k);
+      }
+      e?.ep.handleFrame(f);
+    }
+    async request(req) {
+      if (!this.unsub) throw new DiagError("state", "Link is not open");
+      return isFunctional(req.target) ? this.functional(req) : this.physical(req, req.target);
+    }
+    async physical(req, target) {
+      const { ep } = this.endpoint(target);
+      ep.drain();
+      await ep.send(req.data);
+      if (req.expectReply === false) return [];
+      let data = await ep.receive(req.timeoutMs ?? 1e3);
+      for (let n = 0; req.isPending?.(data); n++) {
+        if (n >= (req.maxPending ?? 20)) throw new DiagError("timeout", 'ECU kept answering "response pending"');
+        data = await ep.receive(req.pendingTimeoutMs ?? 5e3);
+      }
+      return [{ source: target, data, ts: Date.now() }];
+    }
+    async functional(req) {
+      const t = req.target;
+      if (req.data.length > 7) throw new DiagError("capability", "Functional requests must fit in a single frame");
+      for (const { ep } of this.eps.values()) ep.drain();
+      const pad2 = this.isotp.padByte === void 0 ? 170 : this.isotp.padByte;
+      const bytes = [req.data.length, ...req.data];
+      if (pad2 !== null) while (bytes.length < 8) bytes.push(pad2);
+      this.collecting = { ext: t.ext, seen: /* @__PURE__ */ new Set() };
+      try {
+        await this.bus.send({ id: t.txId, ext: t.ext, data: Uint8Array.from(bytes) });
+        if (req.expectReply === false) return [];
+        await sleep(req.collectMs ?? 500);
+        const out = [];
+        for (const k of this.collecting.seen) {
+          const { ep, addr } = this.eps.get(k);
+          if (ep.rxState === "receiving") {
+            try {
+              out.push({ source: addr, data: await ep.receive(0), ts: Date.now() });
+            } catch {
+            }
+          }
+          for (let m = ep.take(); m; m = ep.take()) if (!req.isPending?.(m)) out.push({ source: addr, data: m, ts: Date.now() });
+        }
+        return out;
+      } finally {
+        this.collecting = null;
+      }
+    }
+  };
+
+  // src/queue.ts
+  var Priority = { telemetry: 0, normal: 5, interactive: 10, safety: 20 };
+  var RequestQueue = class {
+    jobs = [];
+    running = false;
+    seq = 0;
+    onActivity;
+    get length() {
+      return this.jobs.length;
+    }
+    get busy() {
+      return this.running;
+    }
+    enqueue(run, o = {}) {
+      return new Promise((resolve, reject) => {
+        if (o.signal?.aborted) return reject(new DiagError("aborted", "Request cancelled"));
+        const job = { run, resolve, reject, priority: o.priority ?? Priority.normal, seq: this.seq++, signal: o.signal };
+        if (o.signal) {
+          job.onAbort = () => {
+            const i2 = this.jobs.indexOf(job);
+            if (i2 >= 0) {
+              this.jobs.splice(i2, 1);
+              reject(new DiagError("aborted", "Request cancelled"));
+            }
+          };
+          o.signal.addEventListener("abort", job.onAbort, { once: true });
+        }
+        let i = this.jobs.length;
+        while (i > 0 && this.jobs[i - 1].priority < job.priority) i--;
+        this.jobs.splice(i, 0, job);
+        void this.pump();
+      });
+    }
+    /** Rejects everything still waiting (used when the link drops). */
+    flush(err) {
+      for (const j of this.jobs.splice(0)) j.reject(err);
+    }
+    async pump() {
+      if (this.running) return;
+      this.running = true;
+      this.onActivity?.(true);
+      for (let job = this.jobs.shift(); job; job = this.jobs.shift()) {
+        if (job.onAbort) job.signal.removeEventListener("abort", job.onAbort);
+        try {
+          job.resolve(await job.run());
+        } catch (e) {
+          job.reject(e);
+        }
+      }
+      this.running = false;
+      this.onActivity?.(false);
+    }
+  };
+
+  // src/managedLink.ts
+  var ALLOWED = {
+    disconnected: ["connecting", "closed"],
+    connecting: ["ready", "disconnected", "closed"],
+    ready: ["busy", "recovering", "disconnected", "closed"],
+    busy: ["ready", "recovering", "disconnected", "closed"],
+    recovering: ["ready", "busy", "disconnected", "closed"],
+    closed: ["connecting"]
+  };
+  var ManagedLink = class {
+    constructor(inner) {
+      this.inner = inner;
+      this.queue.onActivity = (busy) => {
+        if (busy && this.state === "ready") this.go("busy");
+        else if (!busy && this.state === "busy") this.go("ready");
+      };
+    }
+    inner;
+    state = "disconnected";
+    queue = new RequestQueue();
+    listeners = /* @__PURE__ */ new Set();
+    get caps() {
+      return this.inner.caps;
+    }
+    onState(cb) {
+      this.listeners.add(cb);
+      return () => this.listeners.delete(cb);
+    }
+    go(next) {
+      if (next === this.state) return;
+      if (!ALLOWED[this.state].includes(next)) throw new DiagError("state", `Illegal link transition ${this.state} -> ${next}`);
+      const prev = this.state;
+      this.state = next;
+      for (const l of this.listeners) l(next, prev);
+    }
+    async open() {
+      this.go("connecting");
+      try {
+        await this.inner.open();
+        this.go("ready");
+      } catch (e) {
+        this.go("disconnected");
+        throw e;
+      }
+    }
+    async close() {
+      this.queue.flush(new DiagError("transport", "Link closed"));
+      await this.inner.close().catch(() => {
+      });
+      this.go("closed");
+    }
+    request(req, o = {}) {
+      if (this.state !== "ready" && this.state !== "busy" && this.state !== "recovering")
+        return Promise.reject(new DiagError("state", `Link is ${this.state}`));
+      if (req.data.length > this.caps.maxTxLength)
+        return Promise.reject(new DiagError("capability", `This adapter cannot send ${req.data.length}-byte requests (limit ${this.caps.maxTxLength})`));
+      return this.queue.enqueue(async () => {
+        try {
+          return await this.inner.request(req);
+        } catch (e) {
+          if (e instanceof DiagError && e.code === "transport") await this.recover();
+          throw e;
+        }
+      }, { priority: o.priority ?? Priority.normal, signal: o.signal });
+    }
+    async recover() {
+      if (this.state === "closed" || this.state === "disconnected") return;
+      this.go("recovering");
+      try {
+        if (this.inner.reset) await this.inner.reset();
+        else {
+          await this.inner.close().catch(() => {
+          });
+          await sleep(1e3);
+          await this.inner.open();
+        }
+        this.go("busy");
+      } catch {
+        this.go("disconnected");
+        this.queue.flush(new DiagError("transport", "Adapter connection lost"));
+      }
+    }
+  };
+
+  // src/elm.ts
+  var ElmDriver = class {
+    constructor(io) {
+      this.io = io;
+      io.onData((t) => this.rx(t));
+      io.onClose(() => {
+        const p = this.pending;
+        if (p) {
+          this.pending = void 0;
+          clearTimeout(p.timer);
+          p.reject(new DiagError("transport", "Adapter disconnected"));
+        }
+      });
+    }
+    io;
+    buf = "";
+    pending;
+    chain = Promise.resolve();
+    onTrace;
+    rx(t) {
+      this.buf += t;
+      const i = this.buf.indexOf(">");
+      if (i < 0 || !this.pending) return;
+      const p = this.pending, text = this.buf.slice(0, i);
+      this.pending = void 0;
+      this.buf = this.buf.slice(i + 1);
+      clearTimeout(p.timer);
+      this.onTrace?.("rx", text.trim());
+      p.resolve(text);
+    }
+    /** Sends one command and returns its non-empty reply lines. */
+    command(cmd, timeoutMs = 3e3) {
+      const run = () => new Promise((resolve, reject) => {
+        this.buf = "";
+        const timer = setTimeout(() => {
+          this.pending = void 0;
+          reject(new DiagError("transport", `Adapter did not answer "${cmd}"`));
+        }, timeoutMs);
+        this.pending = { resolve, reject, timer };
+        this.onTrace?.("tx", cmd);
+        this.io.write(cmd + "\r").catch((e) => {
+          clearTimeout(timer);
+          this.pending = void 0;
+          reject(new DiagError("transport", String(e?.message ?? e)));
+        });
+      });
+      const p = this.chain.then(run, run);
+      this.chain = p.catch(() => {
+      });
+      return p.then((t) => t.split(/[\r\n]+/).map((s) => s.trim()).filter((s) => s && s !== cmd && !s.startsWith("SEARCHING")));
+    }
+  };
+  var ElmLink = class {
+    constructor(io, opt) {
+      this.io = io;
+      this.opt = opt;
+      this.driver = new ElmDriver(io);
+      this.scheme = opt.scheme ?? defaultAddressing;
+    }
+    io;
+    opt;
+    caps = { kind: "elm327", maxTxLength: 7, pendingAware: false, functional: true };
+    driver;
+    version = "";
+    header = "";
+    stUnits = -1;
+    prio = "";
+    fcMode = "";
+    adaptive = null;
+    opening;
+    scheme;
+    get ext() {
+      return this.opt.protocol === "7" || this.opt.protocol === "9";
+    }
+    /** Concurrent callers share one initialisation; two interleaved ATZ sequences would corrupt each other. */
+    open() {
+      this.opening ??= (async () => {
+        await this.io.open();
+        await this.init();
+      })().finally(() => {
+        this.opening = void 0;
+      });
+      return this.opening;
+    }
+    /** Re-initialises the chip over the existing connection. */
+    reset() {
+      this.opening ??= this.init().finally(() => {
+        this.opening = void 0;
+      });
+      return this.opening;
+    }
+    async init() {
+      this.header = "";
+      this.stUnits = -1;
+      this.prio = "";
+      this.fcMode = "";
+      this.adaptive = null;
+      const z = await this.driver.command("ATZ", 8e3).catch(() => []);
+      await this.driver.command("ATE0");
+      this.version = z.find((l) => /ELM|STN|OBD/i.test(l)) ?? (await this.driver.command("ATI"))[0] ?? "unknown";
+      for (const c of ["ATL0", "ATS0", "ATH1", "ATCAF1", "ATSP" + this.opt.protocol]) await this.must(c);
+      const sti = await this.driver.command("STI").catch(() => ["?"]);
+      if (sti[0] && !sti[0].includes("?")) {
+        this.version = sti[0];
+        this.caps = { ...this.caps, kind: "stn", maxTxLength: 4095 };
+      }
+    }
+    async close() {
+      await this.io.close();
+    }
+    /** Switches CAN protocol without a full reset (used for auto-detection). */
+    async setProtocol(p) {
+      await this.must("ATSP" + p);
+      this.opt.protocol = p;
+      this.header = "";
+      this.prio = "";
+      this.fcMode = "";
+    }
+    async must(cmd) {
+      const r = await this.driver.command(cmd);
+      if (!r.some((l) => l.includes("OK"))) throw new DiagError("transport", `Adapter rejected ${cmd}: ${r.join(" ") || "no reply"}`);
+    }
+    /** Best effort: clones reject some of these and still work for standard ids. */
+    async tryCmd(cmd) {
+      await this.driver.command(cmd).catch(() => {
+      });
+    }
+    async address(t) {
+      const key = (isFunctional(t) ? "f" : "p") + t.txId.toString(16);
+      if (key === this.header) return;
+      const id = t.txId.toString(16).toUpperCase();
+      if (t.ext) {
+        const full = id.padStart(8, "0");
+        if (this.prio !== full.slice(0, 2)) {
+          await this.must("ATCP" + full.slice(0, 2));
+          this.prio = full.slice(0, 2);
+        }
+        await this.must("ATSH" + full.slice(2));
+      } else await this.must("ATSH" + id.padStart(3, "0"));
+      if (isFunctional(t)) {
+        await this.tryCmd("ATAR");
+        if (this.fcMode !== "0") {
+          await this.tryCmd("ATFCSM0");
+          this.fcMode = "0";
+        }
+      } else {
+        await this.tryCmd("ATCRA" + t.rxId.toString(16).toUpperCase().padStart(t.ext ? 8 : 3, "0"));
+        await this.tryCmd("ATFCSH" + id.padStart(t.ext ? 8 : 3, "0"));
+        if (this.fcMode !== "1") {
+          await this.tryCmd("ATFCSD3000" + Math.max(0, Math.min(127, this.opt.frameGapMs ?? 20)).toString(16).toUpperCase().padStart(2, "0"));
+          await this.tryCmd("ATFCSM1");
+          this.fcMode = "1";
+        }
+      }
+      this.header = key;
+    }
+    /**
+     * Adaptive timing makes polling fast but cuts the listen window short, which loses the real
+     * answer after a "response pending". Requests that can be slow run with it switched off.
+     */
+    async timing(slow) {
+      const want = !slow && this.opt.adaptiveTiming !== false;
+      if (want === this.adaptive) return;
+      await this.must(want ? "ATAT1" : "ATAT0");
+      this.adaptive = want;
+    }
+    async timeout(ms) {
+      const units = Math.max(1, Math.min(255, Math.ceil(ms / 4)));
+      if (units === this.stUnits) return;
+      await this.must("ATST" + units.toString(16).toUpperCase().padStart(2, "0"));
+      this.stUnits = units;
+    }
+    /** Sends one command line and reassembles whatever frames the chip prints back. */
+    async exchange(cmd, wait, physical) {
+      const lines = await this.driver.command(cmd, wait + 4e3);
+      const text = lines.join(" ");
+      if (/BUFFER FULL/.test(text)) throw new DiagError("capability", "The answer is longer than this adapter can hold (ELM327 buffer full)");
+      if (/CAN ERROR|BUS ERROR|BUS BUSY|UNABLE TO CONNECT|FB ERROR|LV RESET|STOPPED|\?/.test(text))
+        throw new DiagError("transport", `Adapter reported: ${text}`);
+      const idLen = this.ext ? 8 : 3, asm = new IsoTpReassembler(), msgs = [];
+      for (const l of lines) {
+        const h = l.replace(/\s/g, "");
+        if (!/^[0-9A-F]+$/.test(h) || h.length < idLen + 2) continue;
+        const id = parseInt(h.slice(0, idLen), 16);
+        const bytes = new Uint8Array(h.length - idLen >> 1);
+        for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(h.substr(idLen + i * 2, 2), 16);
+        const m = asm.push(id, bytes);
+        if (m) msgs.push({ source: physical ?? this.scheme.sourceOf(id, this.ext), data: m, ts: Date.now() });
+      }
+      return msgs;
+    }
+    async request(req) {
+      const t = req.target, fn = isFunctional(t);
+      if (t.ext !== this.ext) throw new DiagError("capability", "Target id width does not match the adapter protocol");
+      await this.address(t);
+      const wait = fn ? req.collectMs ?? 500 : req.timeoutMs ?? 1e3;
+      await this.timing(!!req.isPending);
+      await this.timeout(wait);
+      let cmd = hex(req.data);
+      if (req.data.length > 7) {
+        if (this.caps.kind !== "stn") throw new DiagError("capability", "ELM327 cannot send multi-frame requests; an STN or J2534 adapter is needed");
+        cmd = `STPX H:${t.txId.toString(16).toUpperCase()}, D:${cmd}, R:1`;
+      }
+      const msgs = await this.exchange(cmd, wait, fn ? null : t);
+      const final = req.isPending ? msgs.filter((m) => !req.isPending(m.data)) : msgs;
+      if (req.expectReply === false || fn) return final;
+      if (!final.length && msgs.length && req.keepAlive && req.keepAlive.length <= 7) {
+        const ka = req.keepAlive[0], deadline = Date.now() + (req.pendingTimeoutMs ?? 5e3);
+        while (Date.now() < deadline) {
+          const more = (await this.exchange(hex(req.keepAlive), wait, t)).filter((m) => !req.isPending(m.data) && m.data[0] !== ka + 64 && !(m.data[0] === 127 && m.data[1] === ka));
+          if (more.length) return more.slice(-1);
+        }
+      }
+      if (!final.length) {
+        if (msgs.length) throw new DiagError("timeout", 'ECU answered "response pending" and the final answer came after the adapter stopped listening');
+        throw new DiagError("timeout", "No response from ECU");
+      }
+      return final.slice(-1);
+    }
+  };
+
+  // src/uds.ts
+  var NRC = {
+    16: "General reject",
+    17: "Service not supported",
+    18: "Sub-function not supported",
+    19: "Incorrect message length or format",
+    20: "Response too long",
+    33: "Busy, repeat request",
+    34: "Conditions not correct",
+    36: "Request sequence error",
+    37: "No response from sub-net component",
+    49: "Request out of range",
+    51: "Security access denied",
+    53: "Invalid key",
+    54: "Exceeded number of attempts",
+    55: "Required time delay not expired",
+    112: "Upload/download not accepted",
+    114: "General programming failure",
+    120: "Response pending",
+    126: "Sub-function not supported in active session",
+    127: "Service not supported in active session"
+  };
+  var NegativeResponseError = class extends DiagError {
+    constructor(sid, nrc) {
+      super("negative", `ECU refused service 0x${sid.toString(16)}: ${NRC[nrc] ?? "NRC 0x" + nrc.toString(16)}`);
+      this.sid = sid;
+      this.nrc = nrc;
+      this.name = "NegativeResponseError";
+    }
+    sid;
+    nrc;
+  };
+  var DtcStatus = { testFailed: 1, failedThisCycle: 2, pending: 4, confirmed: 8, notCompletedSinceClear: 16, failedSinceClear: 32, notCompletedThisCycle: 64, warningIndicator: 128 };
+  var dtcCode = (hi, lo) => "PCBU"[hi >> 6] + (hi >> 4 & 3) + (hi & 15).toString(16).toUpperCase() + lo.toString(16).toUpperCase().padStart(2, "0");
+  var UdsClient = class {
+    constructor(link, ecu, timing = { p2: 1e3, p2Star: 5e3 }) {
+      this.link = link;
+      this.ecu = ecu;
+      this.timing = timing;
+    }
+    link;
+    ecu;
+    timing;
+    /** Sends SID + body, returns the positive response body (after the echoed SID). */
+    async request(sid, body = [], o = {}) {
+      const req = {
+        target: this.ecu,
+        data: Uint8Array.from([sid, ...Array.from(body)]),
+        timeoutMs: this.timing.p2,
+        pendingTimeoutMs: this.timing.p2Star,
+        isPending: (d2) => d2.length >= 3 && d2[0] === 127 && d2[1] === sid && d2[2] === 120,
+        keepAlive: sid === 62 ? void 0 : Uint8Array.from([62, 0])
+      };
+      const [res] = this.link instanceof ManagedLink ? await this.link.request(req, o) : await this.link.request(req);
+      const d = res.data;
+      if (d[0] === 127 && d[1] === sid) throw new NegativeResponseError(sid, d[2]);
+      if (d[0] !== sid + 64) throw new DiagError("transport", `Unexpected response 0x${d[0]?.toString(16)} to service 0x${sid.toString(16)}`);
+      return d.subarray(1);
+    }
+    /** 0x22 ReadDataByIdentifier for one DID; returns the data record. */
+    async readDid(did) {
+      const r = await this.request(34, [did >> 8, did & 255]);
+      if (r[0] !== did >> 8 || r[1] !== (did & 255)) throw new DiagError("transport", "ECU answered with a different DID");
+      return r.subarray(2);
+    }
+    /**
+     * 0x19 02 ReadDTCInformation / reportDTCByStatusMask. Returns 3-byte DTCs with their status byte.
+     * A narrow mask keeps the answer short enough for small adapter buffers.
+     */
+    async readDtcs(statusMask = 255) {
+      const r = await this.request(25, [2, statusMask]);
+      const out = [];
+      for (let i = 2; i + 3 < r.length; i += 4) {
+        const dtc = r[i] << 16 | r[i + 1] << 8 | r[i + 2];
+        if (dtc) out.push({ dtc, code: dtcCode(r[i], r[i + 1]), failureType: r[i + 2], status: r[i + 3], availabilityMask: r[1] });
+      }
+      return out;
+    }
+    /**
+     * 0x19 04 reportDTCSnapshotRecordByDTCNumber. Returns the raw record(s) after the echoed DTC and
+     * status: [recordNumber, identifierCount, (DID hi, DID lo, data...)...]. DID lengths are
+     * manufacturer-defined, so decoding is left to the caller.
+     */
+    async readDtcSnapshot(dtc, record = 255) {
+      const r = await this.request(25, [4, dtc >> 16 & 255, dtc >> 8 & 255, dtc & 255, record]);
+      return r.subarray(5);
+    }
+    /**
+     * 0x14 ClearDiagnosticInformation. Erases stored codes and their snapshots in this module only.
+     * Callers are expected to have passed their interlocks first (see interlocks.ts).
+     */
+    async clearDtcs(group = 16777215) {
+      await this.request(20, [group >> 16 & 255, group >> 8 & 255, group & 255], { priority: 10 });
+    }
+    /** 0x3E TesterPresent. */
+    testerPresent() {
+      return this.request(62, [0]);
+    }
+  };
+
+  // src/interlocks.ts
+  var known = (v) => typeof v === "number" && Number.isFinite(v);
+  var Interlocks = {
+    stationary: () => ({
+      id: "stationary",
+      label: "Vehicle stationary",
+      check: (s) => !known(s.speedKph) ? "Road speed could not be read" : s.speedKph > 0 ? `Vehicle is moving (${s.speedKph} km/h)` : null
+    }),
+    engineOff: () => ({
+      id: "engine-off",
+      label: "Engine off (ignition on)",
+      check: (s) => !known(s.rpm) ? "Engine speed could not be read" : s.rpm > 0 ? `Engine is running (${Math.round(s.rpm)} rpm)` : null
+    }),
+    batteryAbove: (volts) => ({
+      id: "battery",
+      label: `Battery at least ${volts.toFixed(1)} V`,
+      check: (s) => !known(s.voltage) ? "Battery voltage could not be read" : s.voltage < volts ? `Battery is at ${s.voltage.toFixed(1)} V` : null
+    })
+  };
+  function evaluateInterlocks(locks, state) {
+    const items = locks.map((l) => {
+      const reason = l.check(state);
+      return { id: l.id, label: l.label, ok: reason === null, reason };
+    });
+    return { ok: items.every((i) => i.ok), items };
+  }
+
+  // src/mock.ts
+  var MockBus = class {
+    testerSubs = /* @__PURE__ */ new Set();
+    ecuSubs = /* @__PURE__ */ new Set();
+    /** Every frame on the wire, for assertions and trace views. */
+    log = [];
+    /** Test hook: return false to drop a frame. */
+    filter;
+    latencyMs = 0;
+    deliver(dir, f) {
+      if (this.filter && !this.filter(dir, f)) return;
+      this.log.push({ dir, frame: f });
+      const subs = dir === "tester" ? this.ecuSubs : this.testerSubs;
+      setTimeout(() => {
+        for (const s of subs) s({ ...f, ts: Date.now() });
+      }, this.latencyMs);
+    }
+    /** The tester's view of the bus. */
+    tester = {
+      send: async (f) => this.deliver("tester", f),
+      onFrame: (cb) => {
+        this.testerSubs.add(cb);
+        return () => this.testerSubs.delete(cb);
+      }
+    };
+    ecuSide = {
+      send: async (f) => this.deliver("ecu", f),
+      onFrame: (cb) => {
+        this.ecuSubs.add(cb);
+        return () => this.ecuSubs.delete(cb);
+      }
+    };
+    /** Attaches a virtual ECU. `pendingDelayMs` spaces out multiple replies (e.g. 0x78 then the answer). */
+    addEcu(addr, handler, o = {}) {
+      const ep = new IsoTpEndpoint((f) => this.ecuSide.send(f), addr.rxId, addr.ext, o.isotp);
+      const serve = async () => {
+        for (; ; ) {
+          let req;
+          try {
+            req = await ep.receive(Infinity);
+          } catch {
+            await sleep(1);
+            continue;
+          }
+          const res = handler(req);
+          const list = res === null ? [] : Array.isArray(res) ? res : [res];
+          for (let i = 0; i < list.length; i++) {
+            if (i) await sleep(o.pendingDelayMs ?? 20);
+            await ep.send(list[i]).catch(() => {
+            });
+          }
+        }
+      };
+      void serve();
+      return this.ecuSide.onFrame((f) => {
+        if (f.ext === addr.ext && (f.id === addr.txId || f.id === o.functionalId)) ep.handleFrame(f);
+      });
+    }
+  };
+  var MockElm = class {
+    constructor(bus) {
+      this.bus = bus;
+      this.link = new SoftIsoTpLink(bus.tester);
+      bus.tester.onFrame((f) => {
+        if (f.data[0] >> 4 !== 3) this.frames.push(f);
+      });
+    }
+    bus;
+    data;
+    tx = 2015;
+    ext = false;
+    prio = 24;
+    waitMs = 200;
+    frames = [];
+    link;
+    stn = false;
+    /** Emulates the chip's small output buffer: longer answers are cut off with BUFFER FULL. */
+    bufferChars = Infinity;
+    async open() {
+      await this.link.open();
+    }
+    async close() {
+      await this.link.close();
+    }
+    onData(cb) {
+      this.data = cb;
+    }
+    onClose() {
+    }
+    reply(t) {
+      setTimeout(() => this.data?.(t + "\r\r>"), 1);
+    }
+    async write(text) {
+      const c = text.trim().toUpperCase().replace(/\s/g, "");
+      if (c.startsWith("AT")) {
+        const a = c.slice(2);
+        if (a === "Z" || a === "I") return this.reply("ELM327 v1.5");
+        if (a.startsWith("SP")) {
+          this.ext = a[2] === "7" || a[2] === "9";
+          return this.reply("OK");
+        }
+        if (a.startsWith("CP")) {
+          this.prio = parseInt(a.slice(2), 16);
+          return this.reply("OK");
+        }
+        if (a.startsWith("SH")) {
+          const v = parseInt(a.slice(2), 16);
+          this.tx = this.ext ? (this.prio << 24 | v) >>> 0 : v;
+          return this.reply("OK");
+        }
+        if (a.startsWith("ST")) {
+          this.waitMs = parseInt(a.slice(2), 16) * 4;
+          return this.reply("OK");
+        }
+        return this.reply("OK");
+      }
+      if (c.startsWith("ST")) return this.reply(this.stn && c === "STI" ? "STN1110 v4.0.1" : "?");
+      if (!/^[0-9A-F]+$/.test(c) || c.length > 14) return this.reply("?");
+      const data = Uint8Array.from(c.match(/../g).map((b) => parseInt(b, 16)));
+      this.frames = [];
+      await this.link.request({ target: { functional: true, txId: this.tx, ext: this.ext }, data, collectMs: Math.min(this.waitMs, 150) }).catch(() => []);
+      const idLen = this.ext ? 8 : 3;
+      const out = this.frames.map((f) => f.id.toString(16).toUpperCase().padStart(idLen, "0") + hex(f.data));
+      let body = out.length ? out.join("\r") : "NO DATA";
+      if (body.length > this.bufferChars) body = body.slice(0, this.bufferChars) + "\rBUFFER FULL";
+      this.reply(body);
+    }
+  };
+
+  // src/j2534.ts
+  var J2534 = { ISO15765: 6, CAN_29BIT_ID: 256, ISO15765_FRAME_PAD: 64, FLOW_CONTROL_FILTER: 3, TX_MSG_TYPE: 1, START_OF_MESSAGE: 2 };
+  var idBytes = (id) => [id >>> 24 & 255, id >>> 16 & 255, id >>> 8 & 255, id & 255];
+  var J2534Link = class {
+    constructor(bridge, o) {
+      this.bridge = bridge;
+      this.o = o;
+    }
+    bridge;
+    o;
+    caps = { kind: "j2534", maxTxLength: 4095, pendingAware: true, functional: false };
+    channel = -1;
+    filters = /* @__PURE__ */ new Set();
+    get flags() {
+      return J2534.ISO15765_FRAME_PAD | (this.o.ext ? J2534.CAN_29BIT_ID : 0);
+    }
+    async open() {
+      await this.bridge.open();
+      this.channel = await this.bridge.connect(J2534.ISO15765, this.o.ext ? J2534.CAN_29BIT_ID : 0, this.o.baud ?? 5e5);
+      this.filters.clear();
+    }
+    async close() {
+      if (this.channel >= 0) await this.bridge.disconnect(this.channel).catch(() => {
+      });
+      this.channel = -1;
+      await this.bridge.close();
+    }
+    async ensureFilter(t) {
+      if (this.filters.has(t.rxId)) return;
+      const m = (id) => ({ data: Uint8Array.from(idBytes(id)), txFlags: this.flags });
+      await this.bridge.startMsgFilter(this.channel, J2534.FLOW_CONTROL_FILTER, m(4294967295), m(t.rxId), m(t.txId));
+      this.filters.add(t.rxId);
+    }
+    async request(req) {
+      const t = req.target;
+      if (isFunctional(t)) throw new DiagError("capability", "Functional addressing is not implemented for J2534 yet");
+      await this.ensureFilter(t);
+      await this.bridge.writeMsgs(this.channel, [{ data: Uint8Array.from([...idBytes(t.txId), ...req.data]), txFlags: this.flags }], 1e3);
+      if (req.expectReply === false) return [];
+      let deadline = Date.now() + (req.timeoutMs ?? 1e3);
+      for (let pend = 0; Date.now() < deadline; ) {
+        for (const m of await this.bridge.readMsgs(this.channel, 1, Math.max(1, deadline - Date.now()))) {
+          const st = m.rxStatus ?? 0;
+          if (st & J2534.TX_MSG_TYPE) continue;
+          if (st & J2534.START_OF_MESSAGE) {
+            deadline = Math.max(deadline, Date.now() + 2e3);
+            continue;
+          }
+          const id = (m.data[0] << 24 | m.data[1] << 16 | m.data[2] << 8 | m.data[3]) >>> 0;
+          if (id !== t.rxId) continue;
+          const data = m.data.subarray(4);
+          if (req.isPending?.(data)) {
+            if (++pend > (req.maxPending ?? 20)) throw new DiagError("timeout", 'ECU kept answering "response pending"');
+            deadline = Date.now() + (req.pendingTimeoutMs ?? 5e3);
+            continue;
+          }
+          return [{ source: t, data, ts: Date.now() }];
+        }
+      }
+      throw new DiagError("timeout", "No response from ECU");
+    }
+  };
+
+  // src/webTransports.ts
+  var BLE_SERVICES = [
+    65520,
+    65504,
+    6384,
+    65509,
+    44592,
+    "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+    "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
+    "49535343-fe7d-4ae5-8fa9-9fafd205e455"
+  ];
+  var WebLink = class {
+    name = "Adapter";
+    dataCb = () => {
+    };
+    closeCbs = [];
+    onData(cb) {
+      this.dataCb = cb;
+    }
+    onClose(cb) {
+      this.closeCbs.push(cb);
+    }
+    closed() {
+      for (const c of this.closeCbs) c();
+    }
+  };
+  var BleByteLink = class extends WebLink {
+    dev;
+    tx;
+    noResp = false;
+    wantClosed = false;
+    /** Use a device the browser already granted (navigator.bluetooth.getDevices()), skipping the chooser. */
+    adopt(dev) {
+      this.dev = dev;
+      this.name = dev.name || "Bluetooth adapter";
+      dev.addEventListener("gattserverdisconnected", () => {
+        if (!this.wantClosed) this.closed();
+      });
+    }
+    async open() {
+      const bt = globalThis.navigator?.bluetooth;
+      if (!bt) throw new DiagError("capability", "This browser has no Web Bluetooth. Use Chrome or Edge.");
+      this.wantClosed = false;
+      if (!this.dev) {
+        this.dev = await bt.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES });
+        this.name = this.dev.name || "Bluetooth adapter";
+        this.dev.addEventListener("gattserverdisconnected", () => {
+          if (!this.wantClosed) this.closed();
+        });
+      }
+      let server;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          server = await this.dev.gatt.connect();
+          break;
+        } catch (e) {
+          if (attempt >= 3) throw e;
+          await sleep(700);
+        }
+      }
+      let rx = null, tx = null;
+      for (const s of await server.getPrimaryServices()) {
+        let chars = [];
+        try {
+          chars = await s.getCharacteristics();
+        } catch {
+          continue;
+        }
+        const n = chars.find((c) => c.properties.notify || c.properties.indicate);
+        const w = chars.find((c) => c.properties.writeWithoutResponse || c.properties.write);
+        if (n && w) {
+          rx = n;
+          tx = w;
+          break;
+        }
+        rx ??= n;
+        tx ??= w;
+      }
+      if (!rx || !tx) throw new DiagError("capability", "This device has no serial-style Bluetooth service, so it is probably not an ELM327-compatible adapter.");
+      this.tx = tx;
+      this.noResp = !!tx.properties.writeWithoutResponse;
+      const dec = new TextDecoder();
+      rx.addEventListener("characteristicvaluechanged", (e) => this.dataCb(dec.decode(e.target.value)));
+      await rx.startNotifications();
+    }
+    async write(text) {
+      const b = new TextEncoder().encode(text);
+      for (let i = 0; i < b.length; i += 20) {
+        const c = b.slice(i, i + 20);
+        if (this.noResp && this.tx.writeValueWithoutResponse) await this.tx.writeValueWithoutResponse(c);
+        else if (this.tx.writeValueWithResponse) await this.tx.writeValueWithResponse(c);
+        else await this.tx.writeValue(c);
+      }
+    }
+    async close() {
+      this.wantClosed = true;
+      try {
+        if (this.dev?.gatt.connected) this.dev.gatt.disconnect();
+      } catch {
+      }
+    }
+  };
+  var SerialByteLink = class extends WebLink {
+    constructor(baudRate = 38400) {
+      super();
+      this.baudRate = baudRate;
+      this.name = "Serial adapter";
+    }
+    baudRate;
+    port;
+    reader;
+    writer;
+    async open() {
+      const serial = globalThis.navigator?.serial;
+      if (!serial) throw new DiagError("capability", "This browser has no Web Serial. Use Chrome or Edge.");
+      this.port ??= await serial.requestPort();
+      await this.port.open({ baudRate: this.baudRate });
+      this.writer = this.port.writable.getWriter();
+      this.reader = this.port.readable.getReader();
+      const dec = new TextDecoder(), reader = this.reader;
+      void (async () => {
+        try {
+          for (; ; ) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            this.dataCb(dec.decode(value));
+          }
+        } catch {
+        }
+        if (this.reader === reader) this.closed();
+      })();
+    }
+    async write(text) {
+      await this.writer.write(new TextEncoder().encode(text));
+    }
+    async close() {
+      const r = this.reader;
+      this.reader = void 0;
+      try {
+        await r?.cancel();
+        r?.releaseLock();
+        this.writer?.releaseLock();
+        await this.port?.close();
+      } catch {
+      }
+    }
+  };
+  return __toCommonJS(index_exports);
+})();
+
+</script>
+<script id="core">
+/* ===================== OBD layer: session, decoding, trouble-code knowledge, health rules ===================== */
+const hex2=n=>n.toString(16).toUpperCase().padStart(2,'0');
+const hexBytes=h=>{const a=[];for(let i=0;i+1<h.length;i+=2)a.push(parseInt(h.substr(i,2),16));return a;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+const D=Diag; // diag-core bundle: ISO-TP engine, ELM/STN driver, queue, link state machine, UDS client, mock bus
+const PROTO={'6':'ISO 15765-4 CAN, 11-bit, 500 kbit/s','7':'ISO 15765-4 CAN, 29-bit, 500 kbit/s','8':'ISO 15765-4 CAN, 11-bit, 250 kbit/s','9':'ISO 15765-4 CAN, 29-bit, 250 kbit/s'};
+const functionalFor=ext=>({functional:true,txId:ext?0x18DB33F1:0x7DF,ext});
+
+/* Finds which CAN variant the vehicle speaks by asking for supported PIDs on each. */
+async function detectProtocol(elm){
+  for(const p of ['6','7','8','9']){
+    await elm.setProtocol(p);
+    try{const r=await elm.request({target:functionalFor(p==='7'||p==='9'),data:D.fromHex('0100'),collectMs:600});if(r.length)return p;}
+    catch(e){if(e.code!=='transport')throw e;}
+  }
+  throw new Error('The adapter is working but the vehicle is not answering on CAN. Switch the ignition on and try again. (Pre-2008 vehicles that do not use CAN are not supported.)');
+}
+
+/* OBD session on top of a diag-core link. Requests go to every ECU (functional) unless a physical target is given. */
+class ObdSession{
+  constructor(link,o){this.link=link;this.ext=o.ext;this.name=o.name;this.version=o.adapter;this.protoName=o.protoName;this._volt=o.voltage;this.elm=o.elm||null;
+    this.log=o.log||(()=>{});this.isCan=true;this.engine=null;this.addrs=new Map();}
+  key(a){return a.rxId.toString(16).toUpperCase().padStart(this.ext?8:3,'0');}
+  voltage(){return this._volt();}
+  async send(data,o={}){ // raw exchange -> [{key,source,data}]
+    const log=o.priority===D.Priority.telemetry?()=>{}:this.log; // keep live polling out of the terminal
+    log('tx',(o.physical?'to '+this.key(o.physical):'to all')+'  '+D.hex(data));
+    let res;
+    try{res=await this.link.request({target:o.physical||functionalFor(this.ext),data,timeoutMs:o.timeoutMs||500,collectMs:o.collectMs||500},{priority:o.priority});}
+    catch(e){if(e.code==='timeout'){log('rx','(no answer)');return [];}log('er',e.message);throw e;}
+    return res.map(r=>{const key=this.key(r.source);this.addrs.set(key,r.source);log('rx',key+'  '+D.hex(r.data));return {key,source:r.source,data:Array.from(r.data)};});
+  }
+  async obd(req,o={}){
+    const data=D.fromHex(req),want=data[0]+0x40,out=new Map();
+    for(const r of await this.send(data,o)){if(r.data[0]!==want)continue;if(!out.has(r.key))out.set(r.key,[]);out.get(r.key).push(r.data);}
+    return out;
+  }
+}
+
+/* Simulated vehicle on a virtual CAN bus: real ISO-TP traffic, invented values. */
+function demoVehicle(bus){
+  const t0=Date.now();let cleared=false;const asc=s=>[...s].map(c=>c.charCodeAt(0)),U=a=>Uint8Array.from(a),neg=(sid,nrc)=>U([0x7F,sid,nrc]);
+  const bitmap=(list,base)=>{const b=[0,0,0,0];for(const p of list)if(p>base&&p<=base+0x20){const i=p-base-1;b[i>>3]|=0x80>>(i&7);}if(list.some(p=>p>base+0x20))b[3]|=1;return b;};
+  const pids=()=>{const t=(Date.now()-t0)/1000,j=()=>Math.random()-.5,rpm=Math.round((655+j()*30)*4),o2=v=>[Math.max(0,Math.min(255,Math.round(v*200))),128];
+    return {0x01:[cleared?0:0x81,0x07,0xE5,cleared?0xE5:0x04],0x04:[56+Math.round(j()*4)],0x05:[137],0x06:[132+Math.round(j()*4)],0x07:[146],
+      0x08:[129+Math.round(j()*4)],0x09:[132],0x0B:[32],0x0C:[rpm>>8,rpm&255],0x0D:[0],0x0E:[152],0x0F:[81],
+      0x10:[1,0xCC+Math.round(j()*10)],0x11:[36],0x14:o2(.45+.38*Math.sin(t*2.2)),0x15:o2(.66+j()*.02),
+      0x18:o2(.45+.38*Math.sin(t*2+1)),0x19:o2(.64+j()*.02),0x1C:[1],0x1F:[(t>>8)&255,t&255],0x21:[0,cleared?0:120],
+      0x2F:[193],0x31:cleared?[0,0]:[0x08,0xFC],0x33:[101],0x42:[0x37,0x14+Math.round(j()*40)],0x46:[63],0x51:[1],0x5C:[141]};};
+  const wiped=new Set();
+  const uds=(r,part,all=[])=>{if(r[0]===0x3E)return U([0x7E,0]);
+    if(r[0]===0x14){wiped.add(part);return U([0x54]);}
+    const codes=wiped.has(part)?all.filter(c=>c[3]&0x01):all;
+    if(r[0]===0x19&&r[1]===0x02)return U([0x59,0x02,0xFF,...(cleared?[]:codes).filter(c=>c[3]&r[2]).flat()]);
+    if(r[0]===0x19&&r[1]===0x04){const c=codes.find(c=>c[0]===r[2]&&c[1]===r[3]&&c[2]===r[4]);if(!c||cleared)return neg(0x19,0x31);
+      const eng=part.includes('ECM')?[0xF4,0x04,112,0xF4,0x05,128,0xF4,0x0C,0x1F,0x40,0xF4,0x0D,62,0x12,0xD7,0,0,0,0x86]:[];
+      return U([0x59,0x04,c[0],c[1],c[2],c[3],0x10,4+(eng.length?5:0),0xDD,0x00,0x6B,0x3C,0x23,0x14,0xDD,0x01,0x01,0xE2,0x40,0xDD,0x02,0x37,0xDD,0x04,0x44,...eng]);}
+    if(r[0]===0x22&&r[1]===0xDD&&r[2]===0x01)return U([0x62,0xDD,0x01,0x01,0xE9,0x74]);
+    if(r[0]===0x22){const did=(r[1]<<8)|r[2];if(did===0xF190)return U([0x62,0xF1,0x90,...asc('DEMO0VIN0NOT0REAL')]);if(did===0xF187)return U([0x62,0xF1,0x87,...asc(part)]);return neg(0x22,0x31);}
+    return neg(r[0],0x11);};
+  const fid=0x18DB33F1;
+  bus.addEcu(D.addr29(0x10),r=>{const m=r[0],p=r[1];
+    if(m===1){const v=pids(),list=Object.keys(v).map(Number);if(p%0x20===0)return (p===0||list.some(x=>x>p))?U([0x41,p,...bitmap(list,p)]):null;return v[p]?U([0x41,p,...v[p]]):null;}
+    if(m===2){const ff={0x04:[112],0x05:[128],0x06:[150],0x07:[146],0x0C:[0x1F,0x40],0x0D:[62],0x11:[71]};
+      if(cleared)return p===2?U([0x42,2,0,0,0]):null;if(p===0)return U([0x42,0,0,...bitmap([2,...Object.keys(ff).map(Number)],0)]);
+      if(p===2)return U([0x42,2,0,0x01,0x71]);return ff[p]?U([0x42,p,0,...ff[p]]):null;}
+    if(m===3)return U(cleared?[0x43,0]:[0x43,1,0x01,0x71]);
+    if(m===7)return U(cleared?[0x47,0]:[0x47,1,0x04,0x20]);
+    if(m===0x0A)return U([0x4A,0]);
+    if(m===4){cleared=true;return U([0x44]);}
+    if(m===9){if(p===0)return U([0x49,0,0x50,0x40,0,0]);if(p===2)return U([0x49,2,1,...asc('DEMO0VIN0NOT0REAL')]);
+      if(p===4)return U([0x49,4,1,...asc('DEMO-CAL-0001'),0,0,0]);if(p===0x0A)return U([0x49,0x0A,1,...asc('ECM-EngineControl'),0,0,0]);return null;}
+    return uds(r,'DEMO-ECM-0001',[[0x01,0x71,0x00,0x2F],[0x04,0x20,0x00,0x24],[0x03,0x40,0x92,0x20]]);},{functionalId:fid});
+  bus.addEcu(D.addr29(0x18),r=>{if(r[0]===1&&r[1]===0)return U([0x41,0,0x80,0,0,0]);if(r[0]===1&&r[1]===1)return U([0x41,1,0,4,0,0]);if(r[0]<0x10)return null;return uds(r,'DEMO-TCM-0001',[[0xC1,0x55,0x87,0x6D]]);},{functionalId:fid});
+  bus.addEcu(D.addr29(0x28),r=>r[0]<0x10?null:uds(r,'DEMO-ABS-0001',[[0x40,0x35,0x31,0x28]]));
+  bus.addEcu(D.addr29(0x58),r=>r[0]<0x10?null:uds(r,'DEMO-SRS-0001',[[0x80,0x96,0x81,0xAF],[0x80,0x01,0x1B,0x2C],[0x80,0x02,0x1B,0x2C]]));
+  bus.addEcu(D.addr29(0x40),r=>r[0]<0x10?null:uds(r,'DEMO-BCM-0001'));
+}
+
+function ecuName(id){
+  const k=id.length===8?id.slice(6):id;
+  const m={'10':'Engine','7E8':'Engine','18':'Transmission','7E9':'Transmission'};
+  return (m[k]||('Module '+k))+' ('+id+')';
+}
+
+/* ---- Mode 01 sensor definitions ---- */
+const P=(n,u,f,min,max,dp=0)=>({n,u,f,min,max,dp});
+const PIDS={
+ 0x04:P('Engine load','%',a=>a*100/255,0,100,1),0x05:P('Coolant temperature','°C',a=>a-40,-40,130),
+ 0x06:P('Short-term fuel trim, bank 1','%',a=>(a-128)*100/128,-30,30,1),0x07:P('Long-term fuel trim, bank 1','%',a=>(a-128)*100/128,-30,30,1),
+ 0x08:P('Short-term fuel trim, bank 2','%',a=>(a-128)*100/128,-30,30,1),0x09:P('Long-term fuel trim, bank 2','%',a=>(a-128)*100/128,-30,30,1),
+ 0x0A:P('Fuel pressure','kPa',a=>a*3,0,765),0x0B:P('Intake manifold pressure','kPa',a=>a,0,255),
+ 0x0C:P('Engine speed','rpm',(a,b)=>(a*256+b)/4,0,7000),0x0D:P('Vehicle speed','km/h',a=>a,0,240),
+ 0x0E:P('Ignition timing advance','°',a=>a/2-64,-20,60,1),0x0F:P('Intake air temperature','°C',a=>a-40,-40,100),
+ 0x10:P('Mass air flow','g/s',(a,b)=>(a*256+b)/100,0,300,2),0x11:P('Throttle position','%',a=>a*100/255,0,100,1),
+ 0x1F:P('Run time since start','s',(a,b)=>a*256+b,0,65535),0x21:P('Distance with warning light on','km',(a,b)=>a*256+b,0,65535),
+ 0x23:P('Fuel rail pressure','kPa',(a,b)=>(a*256+b)*10,0,200000),0x2C:P('Commanded EGR','%',a=>a*100/255,0,100,1),
+ 0x2E:P('Commanded evap purge','%',a=>a*100/255,0,100,1),0x2F:P('Fuel level','%',a=>a*100/255,0,100,1),
+ 0x30:P('Warm-ups since codes cleared','',a=>a,0,255),0x31:P('Distance since codes cleared','km',(a,b)=>a*256+b,0,65535),
+ 0x33:P('Barometric pressure','kPa',a=>a,0,255),0x3C:P('Catalyst temperature, bank 1','°C',(a,b)=>(a*256+b)/10-40,0,1000),
+ 0x3D:P('Catalyst temperature, bank 2','°C',(a,b)=>(a*256+b)/10-40,0,1000),0x42:P('Control module voltage','V',(a,b)=>(a*256+b)/1000,9,16,2),
+ 0x43:P('Absolute load','%',(a,b)=>(a*256+b)*100/255,0,400,1),0x44:P('Commanded air-fuel ratio (lambda)','λ',(a,b)=>(a*256+b)/32768,0.5,1.5,3),
+ 0x45:P('Relative throttle position','%',a=>a*100/255,0,100,1),0x46:P('Ambient air temperature','°C',a=>a-40,-40,70),
+ 0x47:P('Throttle position B','%',a=>a*100/255,0,100,1),0x49:P('Accelerator pedal D','%',a=>a*100/255,0,100,1),
+ 0x4A:P('Accelerator pedal E','%',a=>a*100/255,0,100,1),0x4C:P('Commanded throttle','%',a=>a*100/255,0,100,1),
+ 0x4D:P('Time run with warning light on','min',(a,b)=>a*256+b,0,65535),0x4E:P('Time since codes cleared','min',(a,b)=>a*256+b,0,65535),
+ 0x5C:P('Engine oil temperature','°C',a=>a-40,-40,160),0x5E:P('Fuel rate','L/h',(a,b)=>(a*256+b)/20,0,100,1)
+};
+for(let i=0;i<8;i++){
+  const pos='bank '+(i<4?1:2)+' sensor '+(i%4+1);
+  PIDS[0x14+i]=P('O₂ sensor voltage, '+pos,'V',a=>a/200,0,1.1,3);
+  PIDS[0x24+i]=P('O₂ sensor lambda, '+pos,'λ',(a,b)=>(a*256+b)/32768,0.5,1.5,3);
+  PIDS[0x34+i]=P('O₂ sensor lambda, '+pos,'λ',(a,b)=>(a*256+b)/32768,0.5,1.5,3);
+}
+const FUEL_TYPES={1:'Petrol',2:'Methanol',3:'Ethanol',4:'Diesel',5:'LPG',6:'CNG',8:'Electric',9:'Bi-fuel petrol'};
+const OBD_STD={1:'OBD-II (CARB)',2:'OBD (EPA)',3:'OBD and OBD-II',4:'OBD-I',5:'Not OBD compliant',6:'EOBD (Europe)',7:'EOBD and OBD-II',9:'EOBD, OBD and OBD-II',10:'JOBD (Japan)',17:'EMD',20:'HD OBD',29:'WWH OBD'};
+
+async function getSupported(elm,prio){
+  // Ask everyone first; the ECU reporting the most sensors is treated as the engine and polled directly afterwards.
+  const first=await elm.obd('0100'),sets=new Map();
+  for(const [ecu,msgs] of first)for(const m of msgs){if(m[1]!==0)continue;const set=new Set();for(let i=0;i<32;i++)if(m[2+(i>>3)]&(0x80>>(i&7)))set.add(i+1);sets.set(ecu,set);}
+  let best=null;for(const [ecu,set] of sets)if(!best||set.size>sets.get(best).size)best=ecu;
+  if(!best)return new Set();
+  elm.engine=elm.addrs.get(best);const sup=sets.get(best);
+  for(let base=0x20;base<=0xC0&&sup.has(base);base+=0x20){
+    const d=await readPidRaw(elm,base,'01','',prio);if(!d)break;
+    for(let i=0;i<32;i++)if(d[i>>3]&(0x80>>(i&7)))sup.add(base+i+1);
+  }
+  return sup;
+}
+async function readPidRaw(elm,pid,mode='01',suffix='',prio){
+  const r=await elm.obd(mode+hex2(pid)+suffix,{physical:elm.engine||undefined,priority:prio});
+  for(const msgs of r.values())for(const m of msgs)if(m[1]===pid)return m.slice(suffix?3:2);
+  return null;
+}
+function dtcStr(a,b){return 'PCBU'[a>>6]+((a>>4)&3)+(a&15).toString(16).toUpperCase()+hex2(b);}
+async function readDtcs(elm,mode){
+  const r=await elm.obd(mode),out=[],seen=new Set();
+  for(const [ecu,msgs] of r)for(const m of msgs){let d=m.slice(elm.isCan?2:1);
+    for(let i=0;i+1<d.length;i+=2)if(d[i]||d[i+1]){const code=dtcStr(d[i],d[i+1]);if(!seen.has(code+ecu)){seen.add(code+ecu);out.push({code,ecu});}}}
+  return out;
+}
+const MON_SPARK=['Catalyst','Heated catalyst','Evaporative system','Secondary air','A/C refrigerant','Oxygen sensor','Oxygen sensor heater','EGR / VVT'];
+const MON_DIESEL=['NMHC catalyst','NOx / SCR aftertreatment',null,'Boost pressure',null,'Exhaust gas sensor','Particulate filter','EGR / VVT'];
+async function readReadiness(elm){
+  const r=await elm.obd('0101'),ecus=[];
+  for(const [ecu,msgs] of r)for(const m of msgs){if(m[1]!==1)continue;const [A,B,C,D]=m.slice(2,6);
+    const diesel=!!(B&8),mon=[];
+    ['Misfire','Fuel system','Comprehensive components'].forEach((n,i)=>{if(B&(1<<i))mon.push({n,done:!(B&(1<<(i+4)))});});
+    (diesel?MON_DIESEL:MON_SPARK).forEach((n,i)=>{if(n&&(C&(1<<i)))mon.push({n,done:!(D&(1<<i))});});
+    ecus.push({ecu,mil:!!(A&0x80),count:A&0x7F,diesel,mon});}
+  return ecus;
+}
+async function readVehicle(elm){
+  const v={protocol:elm.protoName,adapter:elm.version,transport:elm.name};
+  const txt=async pid=>{const r=await elm.obd('09'+hex2(pid),{physical:elm.engine||undefined}).catch(()=>new Map());const o=[];
+    for(const [ecu,msgs] of r){let bytes=[];for(const m of msgs)if(m[1]===pid)bytes.push(...m.slice(3));
+      const s=bytes.filter(x=>x>=32&&x<127).map(x=>String.fromCharCode(x)).join('').trim();if(s)o.push({ecu,s});}return o;};
+  const vin=await txt(2);v.vin=vin.length?vin[0].s.slice(-17):null;
+  v.cal=await txt(4);v.names=await txt(0x0A);
+  const std=await readPidRaw(elm,0x1C).catch(()=>null);if(std)v.standard=OBD_STD[std[0]]||('type '+std[0]);
+  const ft=await readPidRaw(elm,0x51).catch(()=>null);if(ft)v.fuel=FUEL_TYPES[ft[0]]||('type '+ft[0]);
+  v.voltage=await elm.voltage().catch(()=>null);
+  return v;
+}
+async function readFreeze(elm){
+  const d=await readPidRaw(elm,2,'02','00');
+  if(!d||(!d[0]&&!d[1]))return null;
+  const out={code:dtcStr(d[0],d[1]),vals:[]},sup=new Set(),bm=await readPidRaw(elm,0,'02','00');
+  if(bm)for(let i=0;i<32;i++)if(bm[i>>3]&(0x80>>(i&7)))sup.add(i+1);
+  for(const pid of Object.keys(PIDS).map(Number).sort((a,b)=>a-b)){
+    if(pid>0x20||!sup.has(pid))continue;
+    const x=await readPidRaw(elm,pid,'02','00').catch(()=>null);if(x)out.vals.push({pid,v:PIDS[pid].f(...x)});
+  }
+  return out;
+}
+const VIN_YEAR='ABCDEFGHJKLMNPRSTVWXY123456789';
+function decodeVin(vin){
+  if(!vin||vin.length!==17)return null;
+  const o={},wmi=vin.slice(0,3);
+  const W={SAL:'Land Rover (UK)',SAJ:'Jaguar (UK)',WBA:'BMW',WDB:'Mercedes-Benz',WVW:'Volkswagen',JTD:'Toyota',JN1:'Nissan'};
+  o.maker=W[wmi]||('WMI '+wmi);
+  if(wmi==='SAL'){const M={LS:'Range Rover Sport (L320)',LA:'Discovery 3 / LR3',LM:'Range Rover (L322)',LF:'Freelander 2',LD:'Defender'};o.model=M[vin.slice(3,5)]||null;if(vin[10]==='A')o.plant='Solihull, England';}
+  const i=VIN_YEAR.indexOf(vin[9]);
+  if(i>=0){const y2=2010+i;o.year=(y2<=new Date().getFullYear()+1)?y2:1980+i;}
+  return o;
+}
+
+/* ---- Trouble-code knowledge ---- */
+const DTC={
+P0010:'Intake camshaft position actuator circuit, bank 1',P0011:'Intake camshaft timing over-advanced, bank 1',P0012:'Intake camshaft timing over-retarded, bank 1',P0016:'Crankshaft / camshaft position correlation, bank 1 sensor A',P0020:'Intake camshaft position actuator circuit, bank 2',P0021:'Intake camshaft timing over-advanced, bank 2',P0022:'Intake camshaft timing over-retarded, bank 2',
+P0030:'O₂ sensor heater control circuit, bank 1 sensor 1',P0031:'O₂ sensor heater circuit low, bank 1 sensor 1',P0036:'O₂ sensor heater control circuit, bank 1 sensor 2',P0050:'O₂ sensor heater control circuit, bank 2 sensor 1',P0056:'O₂ sensor heater control circuit, bank 2 sensor 2',
+P0087:'Fuel rail pressure too low',P0088:'Fuel rail pressure too high',
+P0100:'Mass air flow sensor circuit',P0101:'Mass air flow sensor range / performance',P0102:'Mass air flow sensor circuit low',P0103:'Mass air flow sensor circuit high',P0105:'Manifold pressure sensor circuit',P0106:'Manifold pressure sensor range / performance',P0107:'Manifold pressure sensor circuit low',P0108:'Manifold pressure sensor circuit high',
+P0110:'Intake air temperature sensor circuit',P0111:'Intake air temperature sensor range / performance',P0112:'Intake air temperature sensor circuit low',P0113:'Intake air temperature sensor circuit high',
+P0115:'Coolant temperature sensor circuit',P0116:'Coolant temperature sensor range / performance',P0117:'Coolant temperature sensor circuit low',P0118:'Coolant temperature sensor circuit high',
+P0120:'Throttle / pedal position sensor A circuit',P0121:'Throttle / pedal position sensor A range / performance',P0122:'Throttle / pedal position sensor A circuit low',P0123:'Throttle / pedal position sensor A circuit high',P0125:'Insufficient coolant temperature for closed-loop fuel control',P0128:'Coolant thermostat — temperature below regulating temperature',
+P0130:'O₂ sensor circuit, bank 1 sensor 1',P0131:'O₂ sensor circuit low voltage, bank 1 sensor 1',P0132:'O₂ sensor circuit high voltage, bank 1 sensor 1',P0133:'O₂ sensor slow response, bank 1 sensor 1',P0134:'O₂ sensor no activity, bank 1 sensor 1',P0135:'O₂ sensor heater circuit, bank 1 sensor 1',
+P0136:'O₂ sensor circuit, bank 1 sensor 2',P0137:'O₂ sensor circuit low voltage, bank 1 sensor 2',P0138:'O₂ sensor circuit high voltage, bank 1 sensor 2',P0140:'O₂ sensor no activity, bank 1 sensor 2',P0141:'O₂ sensor heater circuit, bank 1 sensor 2',
+P0150:'O₂ sensor circuit, bank 2 sensor 1',P0151:'O₂ sensor circuit low voltage, bank 2 sensor 1',P0152:'O₂ sensor circuit high voltage, bank 2 sensor 1',P0153:'O₂ sensor slow response, bank 2 sensor 1',P0154:'O₂ sensor no activity, bank 2 sensor 1',P0155:'O₂ sensor heater circuit, bank 2 sensor 1',
+P0156:'O₂ sensor circuit, bank 2 sensor 2',P0157:'O₂ sensor circuit low voltage, bank 2 sensor 2',P0158:'O₂ sensor circuit high voltage, bank 2 sensor 2',P0160:'O₂ sensor no activity, bank 2 sensor 2',P0161:'O₂ sensor heater circuit, bank 2 sensor 2',
+P0170:'Fuel trim malfunction, bank 1',P0173:'Fuel trim malfunction, bank 2',P0171:'System too lean, bank 1',P0172:'System too rich, bank 1',P0174:'System too lean, bank 2',P0175:'System too rich, bank 2',
+P0190:'Fuel rail pressure sensor circuit',P0191:'Fuel rail pressure sensor range / performance',P0192:'Fuel rail pressure sensor circuit low',P0193:'Fuel rail pressure sensor circuit high',
+P0200:'Injector circuit',P0201:'Injector circuit, cylinder 1',P0202:'Injector circuit, cylinder 2',P0203:'Injector circuit, cylinder 3',P0204:'Injector circuit, cylinder 4',P0205:'Injector circuit, cylinder 5',P0206:'Injector circuit, cylinder 6',P0207:'Injector circuit, cylinder 7',P0208:'Injector circuit, cylinder 8',
+P0220:'Throttle / pedal position sensor B circuit',P0221:'Throttle / pedal position sensor B range / performance',P0222:'Throttle / pedal position sensor B circuit low',P0223:'Throttle / pedal position sensor B circuit high',P0230:'Fuel pump primary circuit',
+P0300:'Random / multiple cylinder misfire detected',P0301:'Cylinder 1 misfire detected',P0302:'Cylinder 2 misfire detected',P0303:'Cylinder 3 misfire detected',P0304:'Cylinder 4 misfire detected',P0305:'Cylinder 5 misfire detected',P0306:'Cylinder 6 misfire detected',P0307:'Cylinder 7 misfire detected',P0308:'Cylinder 8 misfire detected',
+P0325:'Knock sensor 1 circuit, bank 1',P0327:'Knock sensor 1 circuit low, bank 1',P0328:'Knock sensor 1 circuit high, bank 1',P0330:'Knock sensor 2 circuit, bank 2',P0332:'Knock sensor 2 circuit low, bank 2',P0333:'Knock sensor 2 circuit high, bank 2',
+P0335:'Crankshaft position sensor A circuit',P0336:'Crankshaft position sensor A range / performance',P0340:'Camshaft position sensor A circuit, bank 1',P0341:'Camshaft position sensor A range / performance, bank 1',P0345:'Camshaft position sensor A circuit, bank 2',
+P0351:'Ignition coil A primary / secondary circuit',P0352:'Ignition coil B primary / secondary circuit',P0353:'Ignition coil C primary / secondary circuit',P0354:'Ignition coil D primary / secondary circuit',P0355:'Ignition coil E primary / secondary circuit',P0356:'Ignition coil F primary / secondary circuit',P0357:'Ignition coil G primary / secondary circuit',P0358:'Ignition coil H primary / secondary circuit',
+P0400:'Exhaust gas recirculation flow',P0401:'Exhaust gas recirculation flow insufficient',P0402:'Exhaust gas recirculation flow excessive',P0403:'Exhaust gas recirculation control circuit',P0404:'Exhaust gas recirculation range / performance',P0405:'EGR sensor A circuit low',
+P0410:'Secondary air injection system',P0411:'Secondary air injection incorrect flow',P0420:'Catalyst efficiency below threshold, bank 1',P0430:'Catalyst efficiency below threshold, bank 2',
+P0440:'Evaporative emission system',P0441:'Evaporative emission system incorrect purge flow',P0442:'Evaporative emission system small leak',P0443:'Evap purge control valve circuit',P0446:'Evap vent control circuit',P0451:'Evap pressure sensor range / performance',P0452:'Evap pressure sensor low',P0453:'Evap pressure sensor high',P0455:'Evaporative emission system large leak',P0456:'Evaporative emission system very small leak',P0457:'Evaporative emission system leak (fuel cap loose / off)',
+P0460:'Fuel level sensor circuit',P0461:'Fuel level sensor range / performance',P0462:'Fuel level sensor circuit low',P0463:'Fuel level sensor circuit high',
+P0500:'Vehicle speed sensor',P0501:'Vehicle speed sensor range / performance',P0505:'Idle control system',P0506:'Idle speed lower than expected',P0507:'Idle speed higher than expected',
+P0560:'System voltage',P0562:'System voltage low',P0563:'System voltage high',P0571:'Brake switch A circuit',
+P0600:'Serial communication link',P0601:'Control module memory checksum error',P0603:'Control module keep-alive memory error',P0604:'Control module RAM error',P0605:'Control module ROM error',P0606:'Control module processor fault',
+P0700:'Transmission control system (warning light request)',P0705:'Transmission range sensor circuit',P0710:'Transmission fluid temperature sensor circuit',P0715:'Input / turbine speed sensor circuit',P0720:'Output speed sensor circuit',P0730:'Incorrect gear ratio',P0740:'Torque converter clutch circuit',P0741:'Torque converter clutch stuck off / performance',P0750:'Shift solenoid A',P0755:'Shift solenoid B',
+P2096:'Post-catalyst fuel trim too lean, bank 1',P2097:'Post-catalyst fuel trim too rich, bank 1',P2098:'Post-catalyst fuel trim too lean, bank 2',P2099:'Post-catalyst fuel trim too rich, bank 2',
+P2101:'Throttle actuator control motor range / performance',P2106:'Throttle actuator control — forced limited power',P2111:'Throttle actuator stuck open',P2112:'Throttle actuator stuck closed',P2119:'Throttle body range / performance',P2122:'Pedal position sensor D circuit low',P2127:'Pedal position sensor E circuit low',P2135:'Throttle / pedal position sensor A / B voltage correlation',P2138:'Pedal position sensor D / E voltage correlation',
+P2187:'System too lean at idle, bank 1',P2188:'System too rich at idle, bank 1',P2189:'System too lean at idle, bank 2',P2190:'System too rich at idle, bank 2',P2195:'O₂ sensor stuck lean, bank 1 sensor 1',P2196:'O₂ sensor stuck rich, bank 1 sensor 1',P2197:'O₂ sensor stuck lean, bank 2 sensor 1',P2198:'O₂ sensor stuck rich, bank 2 sensor 1',
+P2270:'O₂ sensor stuck lean, bank 1 sensor 2',P2271:'O₂ sensor stuck rich, bank 1 sensor 2',P2272:'O₂ sensor stuck lean, bank 2 sensor 2',P2273:'O₂ sensor stuck rich, bank 2 sensor 2',
+P0641:'Sensor reference voltage A circuit open',P0900:'Clutch actuator circuit open',P0916:'Gear shift position circuit low',
+B0001:'Driver frontal airbag, stage 1 deployment circuit',B0002:'Driver frontal airbag, stage 2 deployment circuit',B0010:'Passenger frontal airbag, stage 1 deployment circuit',B0011:'Passenger frontal airbag, stage 2 deployment circuit',
+U0010:'Medium-speed CAN communication bus',U0102:'Lost communication with transfer case control module',U0122:'Lost communication with vehicle dynamics (stability) control module',U0126:'Lost communication with steering angle sensor module',
+U0132:'Lost communication with suspension control module',U0138:'Lost communication with all-terrain control module',U0159:'Lost communication with parking assist control module',U0164:'Lost communication with climate control module',
+U0182:'Lost communication with front lighting control module',U0184:'Lost communication with radio',U0300:'Internal control module software incompatibility',U0401:'Invalid data received from engine control module',
+U0402:'Invalid data received from transmission control module',U0403:'Invalid data received from transfer case control module',U0416:'Invalid data received from vehicle dynamics (stability) control module',
+U0001:'High-speed CAN communication bus',U0073:'Control module communication bus off',U0100:'Lost communication with engine control module',U0101:'Lost communication with transmission control module',U0121:'Lost communication with ABS control module',U0140:'Lost communication with body control module',U0155:'Lost communication with instrument cluster'
+};
+const GUIDES=[
+ [/^P030\d$/,'Misfire',['Note which cylinder (last digit; 0 = random). Swap that cylinder\'s coil with a neighbour and see if the code follows it.','Inspect spark plugs for wear, oil or cracks; check plug gap.','Check injector on that cylinder; listen for clicking, compare resistance.','Random misfires with lean codes point to a vacuum leak or low fuel pressure.','A flashing warning light means raw fuel is reaching the catalyst — avoid driving under load.']],
+ [/^P017[14]$|^P218[79]$/,'Running lean',['Look for vacuum / intake leaks after the air-flow meter: split hoses, intake gaskets, PCV / breather pipes.','Clean or test the mass air flow sensor (under-reading makes the engine lean).','Check fuel pressure and fuel filter; a weak pump shows up under load.','Both banks lean → shared cause (MAF, fuel supply). One bank only → leak or injector on that side.','Check for exhaust leaks ahead of the upstream O₂ sensor.']],
+ [/^P017[03]$/,'Fuel trim out of range',['Check the fuel trims in Live data: positive means the engine is adding fuel (lean), negative means removing it (rich).','Lean causes: intake or vacuum leak, under-reading air-flow meter, low fuel pressure, exhaust leak before the upstream O₂ sensor.','Rich causes: leaking injector, over-reading air-flow meter, purge valve stuck open, high fuel pressure.','Both banks flagged together points to a shared cause such as the air-flow meter or fuel supply.']],
+ [/^P017[25]$|^P21(88|90)$/,'Running rich',['Check for a leaking injector or fuel pressure regulator.','Check the air filter and mass air flow sensor (over-reading).','A coolant sensor reading too cold keeps the engine enriching.','Check the evap purge valve is not stuck open.']],
+ [/^P04[23]0$/,'Catalyst efficiency',['Fix any misfire or fuel-trim codes first — they cause and mimic catalyst faults.','Compare upstream and downstream O₂ sensors in Live data: downstream should be steady, not copying the upstream switching.','Check for exhaust leaks near the sensors.','If trims and sensors are healthy the catalyst itself is likely worn.']],
+ [/^P00[3-6]\d$|^P01[3-6][15]$/,'O₂ sensor heater',['Check the heater fuse and wiring to the sensor.','Measure heater resistance across the sensor\'s heater pins.','Replace the sensor if the heater is open-circuit.']],
+ [/^P01[3-6]\d$|^P219[5-8]$|^P227[0-3]$/,'O₂ sensor signal',['Watch the sensor in Live data: an upstream narrowband sensor should swing roughly 0.1–0.9 V several times a second when warm.','Check wiring and connector for heat damage or contamination.','Rule out exhaust leaks and fuelling faults before replacing the sensor.']],
+ [/^P010[0-4]$/,'Mass air flow sensor',['Inspect the intake tract for leaks or a loose clamp between sensor and throttle.','Check the air filter; clean the sensor element with MAF cleaner only.','At warm idle expect very roughly 1 g/s per litre of engine size.','Check connector and wiring.']],
+ [/^P010[5-9]$/,'Manifold pressure sensor',['Check the vacuum hose / port to the sensor.','Ignition on, engine off: reading should match barometric pressure (about 100 kPa at sea level).','Check wiring and reference voltage.']],
+ [/^P011[0-4]$/,'Intake air temperature sensor',['Engine cold: intake and coolant temperatures should be within a few degrees of each other.','Check connector and wiring; the sensor is often built into the air-flow meter.']],
+ [/^P011[5-9]$|^P012[58]$/,'Coolant temperature / thermostat',['Check coolant level first.','If the engine never reaches about 85–95 °C on a drive, the thermostat is stuck open.','Compare the reading with intake temperature on a cold engine to check the sensor.']],
+ [/^P012[0-3]$|^P022[0-3]$|^P21\d\d$/,'Throttle / pedal position',['Check throttle body connector and wiring; clean a carboned-up throttle body.','Watch throttle and pedal readings in Live data for a smooth sweep with no dropouts.','Low battery voltage can trigger throttle faults — check charging voltage.']],
+ [/^P04[45]\d$/,'Evaporative emissions',['Check the fuel filler cap seal and that it clicks tight.','Inspect evap hoses and the charcoal canister for cracks.','Test the purge and vent valves.','A smoke test finds small leaks quickly.']],
+ [/^P040\d$/,'Exhaust gas recirculation',['Check the EGR valve for carbon build-up and sticking.','Check vacuum / electrical supply to the valve and blocked EGR passages.']],
+ [/^P03[34]\d$|^P00[12]\d$/,'Crank / cam position or timing',['Check engine oil level and condition — variable valve timing depends on it.','Inspect sensor connectors and wiring.','Correlation codes can mean a stretched timing chain or sticking cam actuator; have it checked before it worsens.']],
+ [/^P03[23]\d$/,'Knock sensor',['Check sensor wiring and mounting torque.','Rule out real detonation: poor fuel, overheating, carbon build-up.']],
+ [/^P035\d$/,'Ignition coil circuit',['Swap the named coil with another cylinder and see if the code follows.','Check the coil connector and supply voltage.']],
+ [/^P020\d$/,'Injector circuit',['Check the injector connector and wiring for that cylinder.','Compare injector resistance against the others.']],
+ [/^P008[78]$|^P019\d$|^P0230$/,'Fuel pressure',['Measure fuel pressure with a gauge.','Check pump relay, fuse and fuel filter.','Check the rail pressure sensor wiring.']],
+ [/^P050[5-7]$/,'Idle control',['Look for vacuum leaks.','Clean the throttle body.','Check for sticking throttle or mis-adjusted cable (where fitted).']],
+ [/^P056\d$/,'System voltage',['Measure battery voltage: about 12.4–12.8 V engine off, 13.5–14.7 V running.','Check alternator output, belt and battery terminals / earth straps.']],
+ [/^P060\d$/,'Control module',['Check battery voltage and module earths first.','Clear and see whether it returns; persistent module faults need dealer-level diagnosis.']],
+ [/^P07\d\d$/,'Transmission',['Check transmission fluid level and condition where possible.','P0700 only says the transmission computer has stored codes — a full-system scanner is needed to read them.','Check connector at the transmission.']],
+ [/^B00/,'Airbag / restraint system',['Treat the airbags as possibly not working until this is fixed.','Never probe airbag circuits with a multimeter or test lamp. Disconnect the battery and wait several minutes before unplugging any airbag connector.','Common causes: loose or corroded yellow connectors under the front seats, the steering-wheel clock spring (driver side), a failed impact sensor, or low battery voltage.','Several airbag circuits flagged together usually points to something shared: supply voltage, a main connector or the module itself.','Clearing the code only turns the light off if the fault is no longer present.']],
+ [/^U/,'Network communication',['Check battery voltage and terminals — low voltage causes most network codes.','Check fuses for the named module.','Inspect CAN wiring and connectors for corrosion or water ingress.']]
+];
+/* Byte lengths of standard OBD PIDs, used to split snapshot records that carry them as DIDs F4xx. */
+const PIDLEN={0x01:4,0x02:2,0x03:2,0x04:1,0x05:1,0x06:1,0x07:1,0x08:1,0x09:1,0x0A:1,0x0B:1,0x0C:2,0x0D:1,0x0E:1,0x0F:1,0x10:2,0x11:1,0x12:1,0x13:1,0x1C:1,0x1D:1,0x1E:1,0x1F:2,0x21:2,0x22:2,0x23:2,
+ 0x2C:1,0x2D:1,0x2E:1,0x2F:1,0x30:1,0x31:2,0x32:2,0x33:1,0x3C:2,0x3D:2,0x3E:2,0x3F:2,0x41:4,0x42:2,0x43:2,0x44:2,0x45:1,0x46:1,0x47:1,0x48:1,0x49:1,0x4A:1,0x4B:1,0x4C:1,0x4D:2,0x4E:2,0x51:1,0x52:1,0x5C:1,0x5E:2};
+for(let i=0;i<8;i++){PIDLEN[0x14+i]=2;PIDLEN[0x24+i]=4;PIDLEN[0x34+i]=4;}
+/* Decodes a UDS snapshot record: [recordNumber, count, (DID, data)...]. Only identifiers with a known length can be
+   split out: the common vehicle-wide ones (DD00 time counter, DD01 odometer, DD02 supply voltage, DD04/DD05 temperatures)
+   and OBD PIDs carried as F4xx. Decoding stops at the first unknown identifier. */
+function parseSnapshot(b){
+  if(!b||b.length<2)return null;
+  const o={record:b[0],count:b[1],odo:null,volt:null,cabin:null,outside:null,obd:[],undecoded:0},seen=new Set();let i=2,done=0;
+  while(done<o.count&&i+2<=b.length){
+    const did=(b[i]<<8)|b[i+1];let len=null;
+    if(seen.has(did))break;
+    if(did===0xDD00)len=4;else if(did===0xDD01)len=3;else if(did>=0xDD02&&did<=0xDD05)len=1;else if((did&0xFF00)===0xF400)len=PIDLEN[did&0xFF]||null;
+    if(len===null||i+2+len>b.length)break;
+    const d=Array.from(b.slice(i+2,i+2+len)),blank=d.every(x=>x===0)||d.every(x=>x===0xFF);
+    if(did===0xDD01&&!blank)o.odo=(d[0]<<16)|(d[1]<<8)|d[2];
+    else if(did===0xDD02&&!blank){const v=d[0]*0.25;if(v>=6&&v<=18)o.volt=v;} // outside this range the module is using a different layout
+    else if(did===0xDD04&&!blank){if(d[0]-40<=90)o.cabin=d[0]-40;}
+    else if(did===0xDD05&&!blank){if(d[0]-40<=70)o.outside=d[0]-40;}
+    else if((did&0xFF00)===0xF400&&PIDS[did&0xFF])o.obd.push({pid:did&0xFF,v:PIDS[did&0xFF].f(...d)});
+    seen.add(did);i+=2+len;done++;
+  }
+  o.undecoded=Math.max(0,o.count-done);
+  return o;
+}
+/* Failure-type byte: the third byte of a manufacturer (UDS) fault code, saying how the fault shows itself. */
+const FTB={0x01:'general electrical failure',0x09:'component failure',0x1A:'circuit resistance below threshold',0x1B:'circuit resistance above threshold',0x68:'event information',0x94:'unexpected operation',0x11:'circuit short to ground',0x12:'circuit short to battery',0x13:'circuit open',0x14:'circuit short to ground or open',0x15:'circuit short to battery or open',
+ 0x16:'circuit voltage below threshold',0x17:'circuit voltage above threshold',0x1C:'circuit voltage out of range',0x23:'signal stuck low',0x24:'signal stuck high',0x29:'signal invalid',0x31:'no signal',
+ 0x49:'internal electronic failure',0x51:'not programmed',0x54:'missing calibration',0x55:'not configured',0x62:'signal compare failure',0x64:'signal plausibility failure',0x71:'actuator stuck',
+ 0x72:'actuator stuck open',0x73:'actuator stuck closed',0x81:'invalid serial data received',0x86:'signal invalid',0x87:'missing message',0x88:'bus off',0x92:'performance or incorrect operation',
+ 0x96:'component internal failure',0x97:'operation obstructed or blocked',0x98:'component or system over temperature'};
+function dtcInfo(code){
+  let desc=DTC[code],generic=true;
+  if(!desc){
+    const L=code[0],d=code[1],s=code[2];
+    if(L==='P'&&(d==='1'||(d==='3'&&s<'4'))){desc='Manufacturer-specific powertrain code — look this one up for your make';generic=false;}
+    else if(L==='P'){const fam={'0':'fuel and air metering / emission control','1':'fuel and air metering','2':'fuel and air metering (injector circuit)','3':'ignition system or misfire','4':'auxiliary emission controls','5':'vehicle speed, idle control and auxiliary inputs','6':'computer and output circuits','7':'transmission','8':'transmission','9':'transmission','A':'hybrid propulsion'};desc='Powertrain: '+(fam[s]||'general');}
+    else if(/^B00/.test(code)){desc='Restraint (airbag) system circuit or sensor';}
+    else if(/^U01/.test(code)){desc='Lost communication with another control module';}
+    else if(/^U04/.test(code)){desc='Invalid data received from another control module';}
+    else{desc={C:'Chassis',B:'Body',U:'Network communication'}[L]+' code'+(d==='0'?'':' (manufacturer-specific)');generic=d==='0';}
+  }
+  const g=GUIDES.find(x=>x[0].test(code));
+  return {desc,generic,area:g?g[1]:null,steps:g?g[2]:[]};
+}
+
+/* ---- Health-check rules. v = {pid:value}, extra = {voltage, disp, hist, readiness, dtcCount} ---- */
+function healthChecks(v,x){
+  const out=[],add=(s,t,d,steps)=>out.push({s,t,d,steps:steps||[]}),has=p=>v[p]!==undefined&&v[p]!==null;
+  const rpm=v[0x0C],running=has(0x0C)&&rpm>350,spd=v[0x0D]||0,cool=v[0x05],idle=running&&spd<3&&(!has(0x11)||v[0x11]<25);
+  if(x.readiness&&x.readiness.length){const mil=x.readiness.some(e=>e.mil),n=x.readiness.reduce((a,e)=>a+e.count,0);
+    if(mil)add('bad','Engine warning light is commanded on',n+' confirmed code(s) stored.',['Open Trouble codes and work through each code\'s checks.']);
+    else add('ok','Engine warning light is off','No confirmed emission faults are lighting the warning lamp.');
+    const inc=x.readiness.flatMap(e=>e.mon.filter(m=>!m.done).map(m=>m.n));
+    if(inc.length)add('info','Self-tests not yet complete: '+[...new Set(inc)].join(', '),'Normal after codes were cleared or the battery was disconnected. They complete over a few mixed drives; until then some faults cannot be detected.');}
+  if(has(0x05)){
+    if(cool>=112)add('bad','Coolant temperature is very high ('+cool+' °C)','Risk of overheating.',['Stop and let the engine cool.','Check coolant level, radiator fans, water pump and thermostat.']);
+    else if(cool>=106)add('warn','Coolant temperature is on the high side ('+cool+' °C)','Normal operating range is typically about 85–105 °C.',['Check coolant level and that the cooling fans cut in.','Watch it under load and with the A/C on.']);
+    else if(running&&has(0x1F)&&v[0x1F]>600&&cool<75)add('warn','Engine is slow to warm up ('+cool+' °C after '+Math.round(v[0x1F]/60)+' min)','A thermostat stuck open keeps the engine cold and fuel use high.',['Replace the thermostat if it never reaches about 85 °C on a drive.']);
+    else if(cool>=80)add('ok','Coolant temperature is normal ('+cool+' °C)','');
+    else add('info','Engine is still warming up ('+cool+' °C)','Fuel-trim and idle checks are most meaningful once warm.');}
+  const tot=b=>{const s=v[b===1?0x06:0x08],l=v[b===1?0x07:0x09];return (s===undefined||l===undefined)?null:s+l;};
+  const t1=tot(1),t2=tot(2);
+  [[1,t1],[2,t2]].forEach(([b,t])=>{if(t===null)return;const a=Math.abs(t),dir=t>0?'lean (adding fuel)':'rich (removing fuel)';
+    const steps=t>0?GUIDES[1][2]:GUIDES[2][2];
+    if(a>=20)add('bad','Bank '+b+' fuel trim is far out: '+t.toFixed(1)+' %','The engine is correcting heavily for a '+dir+' condition.',steps);
+    else if(a>=10)add('warn','Bank '+b+' fuel trim is elevated: '+t.toFixed(1)+' %','The engine is running '+dir+'. Codes usually set near ±20–25 %.',steps);
+    else add('ok','Bank '+b+' fuel trim is healthy ('+t.toFixed(1)+' %)','Combined short- and long-term trim within ±10 %.');});
+  if(t1!==null&&t2!==null&&Math.abs(t1-t2)>=8)add('warn','Fuel trims differ between banks by '+Math.abs(t1-t2).toFixed(1)+' %','A one-sided difference points to something on that bank only.',['Check for an intake leak, injector fault or exhaust leak on the bank with the higher trim.']);
+  const volt=has(0x42)?v[0x42]:x.voltage;
+  if(volt){const V=volt.toFixed(1)+' V';
+    if(running){if(volt<13.0)add('bad','Charging voltage is low ('+V+')','With the engine running expect about 13.5–14.7 V.',['Check alternator output and drive belt.','Check battery terminals and earth straps.']);
+      else if(volt<13.4)add('warn','Charging voltage is slightly low ('+V+')','Could be heavy electrical load or a tired alternator.',['Re-check with lights and A/C off.']);
+      else if(volt>15.0)add('bad','Charging voltage is too high ('+V+')','Over-charging damages the battery and electronics.',['Have the alternator voltage regulator checked.']);
+      else add('ok','Charging system voltage is normal ('+V+')','');}
+    else{if(volt<12.0)add('bad','Battery voltage is low ('+V+', engine off)','',['Charge and load-test the battery.']);else if(volt<12.3)add('warn','Battery is partly discharged ('+V+', engine off)','',['Charge the battery; test it if this repeats.']);else add('ok','Battery voltage is fine ('+V+', engine off)','');}}
+  if(idle&&has(0x05)&&cool>=80){
+    if(rpm<520)add('warn','Idle speed is low ('+Math.round(rpm)+' rpm)','',GUIDES.find(g=>g[1]==='Idle control')[2]);
+    else if(rpm>950)add('warn','Idle speed is high ('+Math.round(rpm)+' rpm)','Often a vacuum leak or throttle fault; also normal briefly with A/C or electrical load.',GUIDES.find(g=>g[1]==='Idle control')[2]);
+    else add('ok','Warm idle speed is normal ('+Math.round(rpm)+' rpm)','');
+    if(has(0x10)&&x.disp){const exp=x.disp,m=v[0x10];
+      if(m<exp*0.5)add('warn','Air flow at idle looks low ('+m.toFixed(1)+' g/s for a '+x.disp+' L engine)','An under-reading air-flow meter causes lean running.',GUIDES.find(g=>g[1]==='Mass air flow sensor')[2]);
+      else if(m>exp*2)add('warn','Air flow at idle looks high ('+m.toFixed(1)+' g/s for a '+x.disp+' L engine)','',GUIDES.find(g=>g[1]==='Mass air flow sensor')[2]);
+      else add('ok','Air flow at idle is plausible ('+m.toFixed(1)+' g/s)','Rule of thumb: about 1 g/s per litre of engine size at warm idle.');}
+    if(has(0x04)&&v[0x04]>50)add('warn','Engine load at idle is high ('+v[0x04].toFixed(0)+' %)','',['Check for dragging accessories, A/C load or a restricted exhaust.']);}
+  if(has(0x0F)&&(v[0x0F]>85||v[0x0F]<-30))add('warn','Intake air temperature reading is implausible ('+v[0x0F]+' °C)','',GUIDES.find(g=>g[1]==='Intake air temperature sensor')[2]);
+  if(x.hist&&running)[[0x14,'bank 1'],[0x18,'bank 2']].forEach(([p,b])=>{const h=x.hist[p];if(!h||h.length<25)return;const lo=Math.min(...h),hi=Math.max(...h);
+    if(hi-lo<0.15)add('warn','Upstream O₂ sensor ('+b+') is not switching (stays near '+((hi+lo)/2).toFixed(2)+' V)','A healthy warm narrowband sensor swings between roughly 0.1 and 0.9 V.',GUIDES.find(g=>g[1]==='O₂ sensor signal')[2]);
+    else add('ok','Upstream O₂ sensor ('+b+') is switching ('+lo.toFixed(2)+'–'+hi.toFixed(2)+' V)','');});
+  if(has(0x31)&&v[0x31]<80)add('info','Codes were cleared recently ('+v[0x31]+' km ago)','Intermittent faults may not have had time to come back.');
+  if(!out.length)add('info','Not enough live data to assess','Connect with the engine running and try again.');
+  return out;
+}
+if(typeof module!=='undefined')module.exports={FTB,parseSnapshot,ObdSession,demoVehicle,detectProtocol,getSupported,readDtcs,readReadiness,readVehicle,readFreeze,readPidRaw,decodeVin,dtcInfo,healthChecks,PIDS,hex2};
+</script>
+
+<script id="ui">
+/* ===================== UI ===================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S={elm:null,connected:false,demo:false,supported:new Set(),latest:{},hist:{},stats:{},selected:new Set(),polling:false,paused:false,
+  dtcs:null,readiness:null,vehicle:null,freeze:null,health:null,imperial:false,csv:[],voltage:null,fails:0};
+const DRIVE=!!window.DRIVE||/[?#&]drive\b/.test(location.href);
+const CORE=[0x0C,0x0D,0x05,0x04,0x11,0x06,0x07,0x08,0x09,0x10,0x0F,0x2F];
+const OV=[0x0C,0x0D,0x05,'V',0x04,0x2F];
+
+function flash(t,bad){const m=$('#msg');m.textContent=t;m.style.display=t?'block':'none';m.style.color=bad===false?'#9be9a8':'#f3c77a';}
+function conv(val,unit){if(!S.imperial)return [val,unit];
+  if(unit==='°C')return [val*9/5+32,'°F'];if(unit==='km/h')return [val*0.621371,'mph'];if(unit==='km')return [val*0.621371,'mi'];if(unit==='kPa')return [val*0.145038,'psi'];return [val,unit];}
+function fmt(pid,val){if(pid==='V')return [val.toFixed(1),'V'];const d=PIDS[pid];let [x,u]=conv(val,d.u);return [x.toFixed(u!==d.u&&d.dp===0?0:d.dp),u];}
+const pname=p=>p==='V'?'Battery / charging voltage':PIDS[p].n;
+
+function logTerm(kind,text){const t=$('#term'),d=el('div',kind==='tx'?'tx':kind==='er'?'er':kind==='at'?'at':'',(kind==='tx'?'> ':kind==='at'?'  ':'')+text);t.appendChild(d);
+  while(t.childNodes.length>600)t.removeChild(t.firstChild);t.scrollTop=t.scrollHeight;}
+
+function setConnected(on,label){
+  S.connected=on;document.body.classList.toggle('live',on);const st=$('#status');st.textContent=on?('Connected — '+label):'Not connected';st.className='pill'+(on?(S.demo?' demo':' on'):'');
+  $('#proto').style.display=on?'':'none';if(on)$('#proto').textContent=S.elm.protoName;
+  ['#bScan','#bPoll','#bCsv','#bDtc','#bClr','#bFrz','#bRdy','#bHealth','#bVeh','#bSend','#bDis','#bMod'].forEach(s=>$(s).disabled=!on);
+  ['#bBle','#bSer','#bDemo'].forEach(s=>$(s).disabled=on);
+  $('#intro').style.display=on?'none':'';
+  if(!on){S.polling=false;S.modStop=true;}
+  $('#dashHint').style.display=on?'none':'';$('#bModDtc').disabled=!on||!(S.modules&&S.modules.length);
+}
+
+async function connect(kind,known){
+  flash('');S.demo=kind==='demo';S.userDisc=false;let link=null;
+  try{
+    let sess;
+    if(S.demo){
+      const bus=new D.MockBus();demoVehicle(bus);
+      link=new D.ManagedLink(new D.SoftIsoTpLink(bus.tester));await link.open();
+      sess=new ObdSession(link,{ext:true,name:'Demo vehicle',adapter:'Virtual CAN bus',protoName:PROTO['7']+' (simulated)',voltage:async()=>14+Math.random()*.2,log:logTerm});
+    }else{
+      const io=kind==='ble'?new D.BleByteLink():new D.SerialByteLink();if(known)io.adopt(known);
+      const elm=new D.ElmLink(io,{protocol:'6'});let proto=null;
+      elm.driver.onTrace=(dir,t)=>logTerm('at',(dir==='tx'?'adapter < ':'adapter > ')+t.replace(/[\r\n]+/g,' | '));
+      // open() = reset the adapter, then find the vehicle's CAN variant; the link re-runs this if it has to recover.
+      const inner={get caps(){return elm.caps;},open:async()=>{flash('Connecting to the adapter…');await elm.open();flash('Adapter found ('+elm.version+'). Looking for the vehicle — this can take a few seconds…');proto=await detectProtocol(elm);},
+        close:()=>elm.close(),reset:()=>elm.reset(),request:r=>elm.request(r)};
+      link=new D.ManagedLink(inner);await link.open();
+      sess=new ObdSession(link,{ext:proto==='7'||proto==='9',name:io.name,adapter:elm.version,protoName:PROTO[proto],elm,log:logTerm,
+        voltage:async()=>{const m=((await elm.driver.command('ATRV'))[0]||'').match(/([\d.]+)/);return m?parseFloat(m[1]):null;}});
+    }
+    link.onState(st=>{
+      if(st==='recovering')flash('The adapter stopped responding — reconnecting…');
+      else if(st==='disconnected'&&S.connected){setConnected(false);flash(DRIVE?'Lost the adapter — reconnecting…':'Lost the adapter. Check it is powered and in range, then connect again.');driveReconnect();}
+      else if(st==='ready'&&S.connected&&$('#msg').textContent.includes('reconnecting'))flash(S.demo?'Demo mode: every reading on this page is simulated, not from your vehicle.':'');
+    });
+    S.link=link;S.elm=sess;
+    S.supported=await getSupported(sess);S.latest={};S.hist={};S.stats={};S.csv=[];S.fails=0;S.misses=0;
+    S.selected=new Set(CORE.filter(p=>S.supported.has(p)));S.modules=null;S.clearAsk=null;S.clearLog=[];$('#modOut').innerHTML='';$('#modMsg').textContent='';
+    setConnected(true,sess.name);flash(S.demo?'Demo mode: every reading on this page is simulated, not from your vehicle.':'',true);
+    buildChips();buildTiles();buildDash();pollLoop();
+    if(DRIVE)driveLive();else readReadinessUI().catch(()=>{});
+  }catch(e){
+    try{link&&await link.close();}catch(_){}
+    if(e&&e.name==='NotFoundError'){flash('');return;}
+    flash('Could not connect: '+(e&&e.message||e));
+  }
+}
+async function disconnect(){S.userDisc=true;S.polling=false;const l=S.link;setConnected(false);try{await l.close();}catch(_){}flash('');}
+
+/* ---- drive mode ---- */
+function driveLive(){ // keep the screen awake and fill it; both are best-effort
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{S.wake=l;}).catch(()=>{});}catch(e){}
+}
+async function driveReconnect(){
+  // Re-opens the same adapter without the chooser. Runs until it succeeds or the user disconnects.
+  if(!DRIVE||S.reconnecting||S.userDisc||S.demo||!S.link)return;
+  S.reconnecting=true;
+  while(!S.connected&&!S.userDisc){
+    $('#driveSub').textContent='Reconnecting to the adapter…';
+    try{
+      if(S.link.state!=='disconnected'&&S.link.state!=='closed')await S.link.close().catch(()=>{});
+      await S.link.open();
+      S.supported=await getSupported(S.elm);S.fails=0;S.misses=0;
+      setConnected(true,S.elm.name);flash('');buildDash();pollLoop();driveLive();
+    }catch(e){await sleep(4000);}
+  }
+  $('#driveSub').textContent='Ignition on, then tap. Pick the OBD adapter if Chrome asks.';
+  S.reconnecting=false;
+}
+async function driveStart(){
+  document.body.classList.add('drive');S.tab='dash';buildDash();
+  $('#bDriveGo').onclick=()=>{try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}connect('ble');};
+  // If this browser remembers the adapter from last time, connect without the chooser.
+  try{
+    if(navigator.bluetooth&&navigator.bluetooth.getDevices){const d=await navigator.bluetooth.getDevices();
+      if(d.length){$('#driveSub').textContent='Connecting to '+(d[0].name||'the adapter')+'…';await connect('ble',d[0]);if(!S.connected)$('#driveSub').textContent='Ignition on, then tap. Pick the OBD adapter if Chrome asks.';}}
+  }catch(e){}
+}
+
+/* ---- live data ---- */
+function buildChips(){
+  const c=$('#pidChips');c.innerHTML='';
+  const pids=[...S.supported].filter(p=>PIDS[p]).sort((a,b)=>a-b);
+  if(!pids.length){c.textContent='The vehicle reported no decodable sensors.';return;}
+  for(const p of pids){const ch=el('span','chip'+(S.selected.has(p)?' on':''),PIDS[p].n);
+    ch.onclick=()=>{S.selected.has(p)?S.selected.delete(p):S.selected.add(p);ch.classList.toggle('on');buildTiles();};c.appendChild(ch);}
+}
+function tile(p,big){
+  const t=el('div','tile');t.dataset.pid=p;
+  t.innerHTML='<div class="n">'+esc(pname(p))+'</div><div><span class="v">–</span><span class="u"></span></div>'+(big?'<div class="bar"><i></i></div>':'<canvas class="spark" width="400" height="68"></canvas><div class="mm">&nbsp;</div>');
+  return t;
+}
+/* ---- dashboard gauges ---- */
+const DASH=[
+ {p:0x0C,t:'Engine speed',u:'rpm × 1000',min:0,max:7,step:1,k:1/1000,zones:[[6,7,'bad']],big:1},
+ {p:0x0D,t:'Road speed',min:0,max:260,step:20,big:1},
+ {p:0x05,t:'Coolant',min:40,max:130,step:15,zones:[[106,112,'warn'],[112,130,'bad']]},
+ {p:'V',t:'Battery / charging',min:10,max:16,step:1,zones:[[10,12,'bad'],[15,16,'bad']]},
+ {p:0x2F,t:'Fuel level',min:0,max:100,step:25,zones:[[0,12,'warn']]},
+ {p:0x04,t:'Engine load',min:0,max:100,step:20},
+ {p:0x11,t:'Throttle',min:0,max:100,step:20},
+ {p:0x5C,t:'Oil temperature',min:40,max:160,step:20,zones:[[130,160,'bad']]},
+ {p:0x0F,t:'Intake air',min:-20,max:80,step:20},
+ {p:0x0B,t:'Manifold pressure',min:0,max:250,step:50}];
+const dashPids=()=>DASH.filter(g=>g.p==='V'||S.supported.has(g.p)).map(g=>g.p);
+const gUnit=g=>g.u||(g.p==='V'?'V':conv(0,PIDS[g.p].u)[1]);
+const gConv=(g,v)=>g.p==='V'?v:conv(v,PIDS[g.p].u)[0];
+function buildDash(){
+  const big=$('#dashBig'),small=$('#dashSmall');big.innerHTML='';small.innerHTML='';
+  $('#dashHint').style.display=S.connected?'none':'';
+  const pt=(a,r)=>[(100+r*Math.cos(a*Math.PI/180)).toFixed(1),(100+r*Math.sin(a*Math.PI/180)).toFixed(1)];
+  for(const g of DASH){
+    if(S.connected&&g.p!=='V'&&!S.supported.has(g.p))continue;
+    const ang=v=>135+270*Math.max(0,Math.min(1,(v-g.min)/(g.max-g.min)));
+    const arc=(a,b,r)=>{const [x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return 'M'+x1+' '+y1+'A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+x2+' '+y2;};
+    let h='<svg viewBox="0 0 200 172"><path d="'+arc(135,405,84)+'" fill="none" stroke="#2a323d" stroke-width="5" stroke-linecap="round"/>';
+    for(const z of g.zones||[])h+='<path d="'+arc(ang(z[0]),ang(z[1]),84)+'" fill="none" stroke="var(--'+z[2]+')" stroke-width="5"/>';
+    const n=Math.round((g.max-g.min)/g.step);
+    for(let i=0;i<=n*2;i++){const v=g.min+i*g.step/2,a=ang(v),major=i%2===0,[x1,y1]=pt(a,major?70:75),[x2,y2]=pt(a,80);
+      h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(major?'#8b98a8':'#465160')+'" stroke-width="'+(major?1.6:1)+'"/>';
+      if(major){const [tx,ty]=pt(a,58),lab=g.k?v:gConv(g,v);h+='<text x="'+tx+'" y="'+ty+'">'+(Math.abs(lab)>=100?Math.round(lab/5)*5:Math.round(lab*10)/10)+'</text>';}}
+    h+='<text class="title" x="100" y="128">'+esc(g.t)+'</text><text class="val" x="100" y="148">–</text><text class="unit" x="100" y="164">'+esc(gUnit(g))+'</text>'+
+      '<g class="needle" style="transform:rotate(135deg)"><path d="M92 100L168 98.6L168 101.4Z" fill="var(--acc)"/></g><circle cx="100" cy="100" r="7" fill="#2a323d" stroke="#465160"/></svg>';
+    const d=el('div','gauge');d.dataset.g=g.p;d.innerHTML=h;d._g=g;d._ang=ang;(g.big?big:small).appendChild(d);
+  }
+  Object.keys(S.latest).forEach(k=>paintDash(k==='V'?'V':+k));
+}
+function paintDash(p){
+  const d=document.querySelector('.gauge[data-g="'+p+'"]'),val=S.latest[p];if(!d||val===undefined)return;const g=d._g;
+  d.querySelector('.needle').style.transform='rotate('+d._ang(g.k?val*g.k:val)+'deg)';
+  d.querySelector('.val').textContent=g.k?Math.round(val):fmt(p,val)[0];
+  if(g.k)d.querySelector('.unit').textContent='rpm';
+}
+function buildTiles(){
+  const lt=$('#liveTiles');lt.innerHTML='';[...S.selected].sort((a,b)=>a-b).forEach(p=>lt.appendChild(tile(p,false)));
+  const ov=$('#ovTiles');ov.innerHTML='';OV.filter(p=>p==='V'||S.supported.has(p)).forEach(p=>ov.appendChild(tile(p,true)));
+  Object.keys(S.latest).forEach(p=>paint(p==='V'?'V':+p));
+}
+function paint(p){
+  const val=S.latest[p];if(val===undefined)return;paintDash(p);const [txt,u]=fmt(p,val);
+  for(const t of $$('.tile[data-pid="'+p+'"]')){
+    t.querySelector('.v').textContent=txt;t.querySelector('.u').textContent=u;
+    const bar=t.querySelector('.bar i');
+    if(bar){const mn=p==='V'?10:PIDS[p].min,mx=p==='V'?15.5:PIDS[p].max;bar.style.width=Math.max(0,Math.min(100,(val-mn)/(mx-mn)*100))+'%';}
+    const cv=t.querySelector('canvas');
+    if(cv){const h=S.hist[p]||[],st=S.stats[p];
+      if(st){const a=fmt(p,st.min),b=fmt(p,st.max);t.querySelector('.mm').textContent='min '+a[0]+' · max '+b[0];}
+      const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);if(h.length>1){const lo=Math.min(...h),hi=Math.max(...h),r=(hi-lo)||1;
+        g.strokeStyle='#f0a030';g.lineWidth=2;g.beginPath();h.forEach((y,i)=>{const X=i/(h.length-1)*cv.width,Y=cv.height-4-(y-lo)/r*(cv.height-8);i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();}}
+  }
+}
+function record(p,val){S.latest[p]=val;const h=S.hist[p]||(S.hist[p]=[]);h.push(val);if(h.length>120)h.shift();
+  const st=S.stats[p]||(S.stats[p]={min:val,max:val});st.min=Math.min(st.min,val);st.max=Math.max(st.max,val);paint(p);}
+async function readOne(p){
+  if(p==='V'){const v=await S.elm.voltage();if(v){S.voltage=v;record('V',v);}return;}
+  const d=await readPidRaw(S.elm,p,'01','',S.prio);
+  if(d){if(S.misses>=6&&$('#msg').textContent.includes('stopped answering'))flash('');S.misses=0;record(p,PIDS[p].f(...d));}
+  else if(p===0x0C&&++S.misses===6&&S.connected)flash('The vehicle has stopped answering. Is the ignition still on?');
+}
+async function pollLoop(){
+  if(S.polling)return;S.polling=true;const me=S.elm;S.prio=D.Priority.telemetry;
+  while(S.polling&&S.connected&&S.elm===me){
+    if(S.paused){await sleep(250);continue;}
+    const want=S.tab==='dash'?new Set(dashPids()):new Set([...S.selected,...OV.filter(p=>p==='V'||S.supported.has(p))]);
+    for(const p of want){if(!S.polling||S.paused||!S.connected)break;
+      try{await readOne(p);S.fails=0;}catch(e){if(++S.fails>=6&&S.connected){S.polling=false;try{await S.link.close();}catch(_){}setConnected(false);flash('Lost contact with the vehicle: '+e.message+' Check the ignition and adapter, then connect again.');S.polling=false;driveReconnect();return;}}}
+    const row={t:new Date().toISOString()};for(const p of want)if(S.latest[p]!==undefined)row[p]=S.latest[p];S.csv.push(row);if(S.csv.length>20000)S.csv.shift();
+    await sleep(S.demo?250:30);
+  }
+  S.polling=false;
+}
+async function snapshot(){ // one reading of every decodable supported sensor
+  for(const p of [...S.supported].filter(p=>PIDS[p]))try{await readOne(p);}catch(e){}
+  try{await readOne('V');}catch(e){}
+}
+
+/* ---- trouble codes ---- */
+function dtcCard(d,kind){
+  const i=dtcInfo(d.code),c=el('div','card');
+  c.innerHTML='<div class="row"><span class="code">'+d.code+'</span><span class="tag">'+kind+'</span><span class="tag">'+esc(ecuName(d.ecu))+'</span>'+(i.generic?'':'<span class="tag">manufacturer-specific</span>')+'</div>'+
+    '<div style="margin-top:6px">'+esc(i.desc)+'</div>'+
+    (i.steps.length?'<h3>What to check'+(i.area?' — '+esc(i.area):'')+'</h3><ul>'+i.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+
+    '<div style="margin-top:8px"><a class="info" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(d.code+' '+((S.vehicle&&S.vehicle.dec&&S.vehicle.dec.model)||'')+' fault code')+'">Search this code for your vehicle</a></div>';
+  return c;
+}
+async function readDtcsUI(){
+  const o=$('#dtcOut');o.innerHTML='<div class="card mute">Reading codes…</div>';
+  const stored=await readDtcs(S.elm,'03'),pending=await readDtcs(S.elm,'07'),perm=await readDtcs(S.elm,'0A').catch(()=>[]);
+  S.dtcs={stored,pending,permanent:perm,at:new Date()};o.innerHTML='';
+  if(!stored.length&&!pending.length&&!perm.length){o.innerHTML='<div class="card"><span class="ok">No trouble codes stored.</span> <span class="mute">This covers the emission-related systems that answer standard OBD (engine and usually transmission). For the fault list held by each module, including codes this standard read cannot see, use <b>Modules → Read fault codes</b>.</span></div>';return;}
+  stored.forEach(d=>o.appendChild(dtcCard(d,'confirmed')));pending.forEach(d=>o.appendChild(dtcCard(d,'pending')));perm.forEach(d=>o.appendChild(dtcCard(d,'permanent')));
+  o.appendChild(el('div','mute','Confirmed = fault verified, warning light on. Pending = seen once, not yet confirmed. Permanent = cleared only by the vehicle after it passes its own test.'));
+}
+async function clearCodes(){
+  $('#clrBox').style.display='none';
+  try{const r=await S.elm.obd('04',{collectMs:1500,priority:D.Priority.interactive});if(!r.size)throw new Error('no module acknowledged the clear command');flash('Clear command sent. Re-reading codes…',false);S.freeze=null;await readDtcsUI();await readReadinessUI();flash('Codes cleared. Readiness monitors have been reset.',false);}
+  catch(e){flash('Clearing failed: '+e.message);}
+}
+
+/* ---- freeze frame ---- */
+async function readFreezeUI(){
+  const o=$('#frzOut');o.innerHTML='<div class="card mute">Reading freeze frame…</div>';
+  const f=await readFreeze(S.elm);S.freeze=f;
+  if(!f){o.innerHTML='<div class="card">No freeze frame stored — the vehicle has not saved a fault snapshot.</div>';return;}
+  const i=dtcInfo(f.code);
+  o.innerHTML='<div class="card"><div>Snapshot saved when <span class="code">'+f.code+'</span> was logged — '+esc(i.desc)+'</div><table style="margin-top:10px"><tr><th>Sensor</th><th>Value at the time</th></tr>'+
+    f.vals.map(r=>{const [t,u]=fmt(r.pid,r.v);return '<tr><td>'+esc(PIDS[r.pid].n)+'</td><td>'+t+' '+u+'</td></tr>';}).join('')+'</table>'+
+    '<div class="mute" style="margin-top:8px">Use this to recreate the conditions: was the engine cold or hot, idling or under load, at what speed?</div></div>';
+}
+
+/* ---- readiness ---- */
+async function readReadinessUI(){
+  const r=await readReadiness(S.elm);S.readiness=r;const o=$('#rdyOut');o.innerHTML='';
+  if(!r.length){o.innerHTML='<div class="card">The vehicle did not report readiness status.</div>';return;}
+  for(const e of r){const c=el('div','card');
+    c.innerHTML='<h2>'+esc(ecuName(e.ecu))+'</h2><div>Warning light: <b class="'+(e.mil?'bad':'ok')+'">'+(e.mil?'ON':'off')+'</b> · confirmed codes: <b>'+e.count+'</b> · '+(e.diesel?'diesel':'petrol')+' monitors</div>'+
+      (e.mon.length?'<table style="margin-top:8px"><tr><th>Self-test</th><th>Status</th></tr>'+e.mon.map(m=>'<tr><td>'+esc(m.n)+'</td><td class="'+(m.done?'ok':'warn')+'">'+(m.done?'Complete':'Not complete')+'</td></tr>').join('')+'</table>':'<div class="mute" style="margin-top:6px">No monitors reported by this module.</div>');
+    o.appendChild(c);}
+  updateSummary();
+}
+
+/* ---- health ---- */
+async function healthUI(){
+  const o=$('#healthOut');o.innerHTML='<div class="card mute">Sampling sensors…</div>';
+  await snapshot();if(!S.readiness)await readReadinessUI().catch(()=>{});
+  const res=healthChecks(S.latest,{voltage:S.voltage,disp:parseFloat($('#disp').value)||null,hist:S.hist,readiness:S.readiness});S.health=res;
+  const order={bad:0,warn:1,info:2,ok:3};res.sort((a,b)=>order[a.s]-order[b.s]);
+  const c=el('div','card');c.innerHTML=res.map(r=>'<div class="chk"><span class="dot '+r.s+'"></span><div><b>'+esc(r.t)+'</b>'+(r.d?'<div class="mute">'+esc(r.d)+'</div>':'')+(r.steps.length?'<ul>'+r.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+'</div></div>').join('');
+  o.innerHTML='';o.appendChild(c);
+  o.appendChild(el('div','mute','Thresholds are general rules of thumb, not Land Rover specifications. Treat this as a pointer for where to look, not a verdict.'));
+}
+
+/* ---- vehicle ---- */
+async function vehicleUI(){
+  const o=$('#vehOut');o.innerHTML='<div class="card mute">Reading vehicle information…</div>';
+  const v=await readVehicle(S.elm);v.dec=decodeVin(v.vin);S.vehicle=v;
+  const rows=[['VIN',v.vin||'not reported']];
+  if(v.dec){rows.push(['Manufacturer',v.dec.maker]);if(v.dec.model)rows.push(['Model',v.dec.model]);if(v.dec.year)rows.push(['Model year (from VIN)',v.dec.year]);if(v.dec.plant)rows.push(['Built at',v.dec.plant]);}
+  if(v.fuel)rows.push(['Fuel type',v.fuel]);if(v.standard)rows.push(['OBD standard',v.standard]);
+  v.names.forEach(n=>rows.push(['Module name',n.s+' — '+ecuName(n.ecu)]));v.cal.forEach(n=>rows.push(['Calibration ID',n.s+' — '+ecuName(n.ecu)]));
+  rows.push(['Protocol',v.protocol],['Adapter',v.adapter+' via '+v.transport]);if(v.voltage)rows.push(['Voltage at the diagnostic socket',v.voltage.toFixed(1)+' V']);
+  rows.push(['Sensors supported',[...S.supported].filter(p=>PIDS[p]).length+' decodable of '+S.supported.size+' reported']);
+  o.innerHTML='<div class="card"><table>'+rows.map(r=>'<tr><th style="width:240px">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join('')+'</table></div>';
+  updateSummary();
+}
+
+/* ---- overview ---- */
+function updateSummary(){
+  const p=[];
+  if(S.vehicle){const d=S.vehicle.dec;p.push('<b>'+esc(S.demo?'Demo vehicle':((d&&[d.year,d.maker,d.model].filter(Boolean).join(' '))||'Vehicle'))+'</b> · VIN '+esc(S.vehicle.vin||'not reported'));}
+  if(S.readiness&&S.readiness.length){const mil=S.readiness.some(e=>e.mil);p.push('Warning light: <b class="'+(mil?'bad':'ok')+'">'+(mil?'ON':'off')+'</b>');}
+  if(S.dtcs){const n=S.dtcs.stored.length,m=S.dtcs.pending.length;p.push('Codes: <b class="'+(n?'bad':'ok')+'">'+n+' confirmed</b>, <b class="'+(m?'warn':'ok')+'">'+m+' pending</b>'+(n+m?' — '+[...S.dtcs.stored,...S.dtcs.pending].map(d=>'<span class="code" style="font-size:13px">'+d.code+'</span>').join(' '):''));}
+  if(S.modules&&S.modules.some(x=>x.dtc)){const rows=S.modules.filter(x=>x.dtc&&x.dtc.ok&&x.dtc.list.length);
+    p.push('Module fault codes: '+(rows.length?'<ul>'+rows.map(x=>'<li>'+esc(modName(x))+': '+x.dtc.list.map(d=>'<span class="code" style="font-size:13px">'+d.code+(d.failureType!=null?'-'+hex2(d.failureType):'')+'</span>').join(' ')+'</li>').join('')+'</ul>':'<b class="ok">none</b>'));}
+  if(S.health){const b=S.health.filter(h=>h.s==='bad').length,w=S.health.filter(h=>h.s==='warn').length;p.push('Health check: <b class="'+(b?'bad':w?'warn':'ok')+'">'+(b||w?(b+' problem(s), '+w+' warning(s)'):'all clear')+'</b>'+(b||w?'<ul>'+S.health.filter(h=>h.s==='bad'||h.s==='warn').map(h=>'<li>'+esc(h.t)+'</li>').join('')+'</ul>':''));}
+  if(p.length){$('#ovSum').className='';$('#ovSum').innerHTML=p.map(x=>'<div style="margin:4px 0">'+x+'</div>').join('');}
+}
+async function fullScan(){
+  const m=$('#scanMsg'),b=$('#bScan');b.disabled=true;S.paused=true;
+  try{
+    m.textContent='Reading vehicle information…';await vehicleUI();
+    m.textContent='Reading readiness…';await readReadinessUI();
+    m.textContent='Reading trouble codes…';await readDtcsUI();
+    m.textContent='Reading freeze frame…';await readFreezeUI().catch(()=>{});
+    m.textContent='Running health check…';await healthUI();
+    updateSummary();$('#bReport').disabled=false;m.textContent='Scan complete at '+new Date().toLocaleTimeString()+'.';
+  }catch(e){m.textContent='';flash('Scan stopped: '+e.message);}
+  S.paused=!!S.userPause;b.disabled=!S.connected;
+}
+function download(name,text,type){const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function report(){
+  const L=[],v=S.vehicle||{},d=v.dec||{};
+  L.push('ROVERSCOPE DIAGNOSTIC REPORT'+(S.demo?'  ***  DEMO DATA — NOT A REAL VEHICLE  ***':''),'Generated: '+new Date().toString(),'');
+  L.push('VEHICLE','  VIN: '+(v.vin||'n/a'),'  '+[d.year,d.maker,d.model].filter(Boolean).join(' '),'  Protocol: '+(v.protocol||''),'  Adapter: '+(v.adapter||''),'');
+  if(S.readiness){L.push('READINESS');S.readiness.forEach(e=>{L.push('  '+ecuName(e.ecu)+': warning light '+(e.mil?'ON':'off')+', '+e.count+' confirmed code(s)');e.mon.forEach(m=>L.push('    '+m.n+': '+(m.done?'complete':'NOT complete')));});L.push('');}
+  if(S.dtcs){L.push('TROUBLE CODES');const f=(k,a)=>a.forEach(x=>{const i=dtcInfo(x.code);L.push('  '+x.code+' ['+k+'] '+i.desc+' — '+ecuName(x.ecu));i.steps.forEach(s=>L.push('      - '+s));});
+    f('confirmed',S.dtcs.stored);f('pending',S.dtcs.pending);f('permanent',S.dtcs.permanent);if(!S.dtcs.stored.length&&!S.dtcs.pending.length&&!S.dtcs.permanent.length)L.push('  none');L.push('');}
+  if(S.freeze){L.push('FREEZE FRAME (saved with '+S.freeze.code+')');S.freeze.vals.forEach(r=>L.push('  '+PIDS[r.pid].n+': '+fmt(r.pid,r.v).join(' ')));L.push('');}
+  if(S.health){L.push('HEALTH CHECK');S.health.forEach(h=>{L.push('  ['+h.s.toUpperCase()+'] '+h.t+(h.d?' — '+h.d:''));h.steps.forEach(s=>L.push('      - '+s));});L.push('');}
+  if(S.modules&&S.modules.length){L.push('MODULES');S.modules.forEach(x=>{L.push('  '+modName(x)+(x.info.length?' — '+x.info.map(i=>i[0]+': '+i[1]).join(', '):''));
+    if(x.dtc&&!x.dtc.ok)L.push('      fault codes not readable: '+x.dtc.why);
+    if(x.dtc&&x.dtc.ok){if(!x.dtc.list.length)L.push('      no fault codes');x.dtc.list.forEach(d=>{const i=dtcInfo(d.code);L.push('      '+d.code+(d.failureType!=null?'-'+hex2(d.failureType):'')+' ['+statusTags(d.status,d.kwp).map(t=>t[0]).join(', ')+'; status '+hex2(d.status)+'] '+i.desc+(d.failureType&&FTB[d.failureType]?' — '+FTB[d.failureType]:''));
+      const sn=d.snap;if(sn&&!sn.error){const b=[];if(sn.odo!=null)b.push('logged at '+sn.odo+' km'+(S.odoNow!=null&&S.odoNow>=sn.odo?' ('+(S.odoNow-sn.odo)+' km ago)':''));if(sn.volt!=null)b.push(sn.volt.toFixed(1)+' V');if(sn.cabin!=null)b.push('cabin '+sn.cabin+' C');if(sn.outside!=null)b.push('outside '+sn.outside+' C');
+        if(b.length)L.push('          snapshot: '+b.join(', '));sn.obd.forEach(r=>L.push('            '+PIDS[r.pid].n+': '+fmt(r.pid,r.v).join(' ')));}});}});L.push('');}
+  if(S.clearLog&&S.clearLog.length){L.push('CODES CLEARED THIS SESSION');S.clearLog.forEach(c=>L.push('  '+c.at.toLocaleTimeString()+'  '+c.module+' — before: '+c.before.join(' ')+' | came back: '+(c.returned.join(' ')||'none')+' | gone: '+(c.gone.join(' ')||'none')));L.push('');}
+  L.push('SENSOR SNAPSHOT');Object.keys(S.latest).forEach(k=>{const p=k==='V'?'V':+k;L.push('  '+pname(p)+': '+fmt(p,S.latest[k]).join(' '));});
+  download('roverscope-report-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt',L.join('\n'));
+}
+function csv(){
+  const cols=[...new Set(S.csv.flatMap(r=>Object.keys(r).filter(k=>k!=='t')))];
+  const head=['time',...cols.map(k=>{const p=k==='V'?'V':+k;return '"'+pname(p)+' ('+(p==='V'?'V':PIDS[p].u)+')"';})];
+  download('roverscope-log.csv',[head.join(','),...S.csv.map(r=>[r.t,...cols.map(k=>r[k]===undefined?'':(+r[k]).toFixed(3))].join(','))].join('\n'),'text/csv');
+}
+
+/* ---- module scan and per-module fault codes (UDS) ---- */
+/* Module identities by Land Rover hardware number, from parts-catalogue lookups for this vehicle. */
+const PARTS={RQT500160:'Air suspension',IGG500080:'Transfer box',SRB500164:'ABS / brakes',SNF500026:'Parking brake',
+  YWC500083:'Airbags / restraints (inferred from its codes)',YUD501530WVH:'Terrain Response switches (likely)'};
+function modName(mod){
+  const hw=(mod.info.find(i=>i[0]==='Hardware number')||[])[1];
+  if(hw&&PARTS[hw.replace(/\s/g,'')])return PARTS[hw.replace(/\s/g,'')]+' ('+mod.key+')';
+  return ecuName(mod.key);
+}
+function snapLine(d){
+  const sn=d.snap;if(!sn)return '';
+  if(sn.odo!=null&&S.odoNow!=null&&sn.odo>S.odoNow+5)sn.odo=null; // cannot be later than the car's current odometer
+  if(sn.error)return '<div class="mute" style="margin-top:4px">Snapshot: '+esc(sn.error)+'</div>';
+  const bits=[];
+  if(sn.odo!=null)bits.push('logged at <b>'+sn.odo.toLocaleString()+' km</b>'+(S.odoNow!=null&&S.odoNow>=sn.odo?' ('+(S.odoNow-sn.odo).toLocaleString()+' km ago)':''));
+  if(sn.volt!=null)bits.push('battery '+sn.volt.toFixed(1)+' V');
+  if(sn.cabin!=null)bits.push('cabin '+conv(sn.cabin,'°C').map((x,i)=>i?x:Math.round(x)).join(' '));
+  if(sn.outside!=null)bits.push('outside '+conv(sn.outside,'°C').map((x,i)=>i?x:Math.round(x)).join(' '));
+  let h='<div style="margin-top:6px"><span class="tag info">snapshot</span>'+(bits.length?bits.join(' · '):'<span class="mute">no time, distance or voltage stored with this code</span>')+'</div>';
+  if(sn.obd.length)h+='<details style="margin-top:4px"><summary class="info" style="cursor:pointer">Engine conditions when it was logged ('+sn.obd.length+' values)</summary><table>'+sn.obd.map(r=>{const [t,u]=fmt(r.pid,r.v);return '<tr><td>'+esc(PIDS[r.pid].n)+'</td><td>'+t+' '+u+'</td></tr>';}).join('')+'</table></details>';
+  if(sn.undecoded)h+='<div class="mute" style="font-size:12px;margin-top:2px">Plus '+sn.undecoded+' module-specific value(s) this app cannot decode.</div>';
+  return h;
+}
+const IDENT=[[0xF190,'VIN'],[0xF187,'Part number'],[0xF188,'Software number'],[0xF191,'Hardware number'],[0xF18C,'Serial number'],[0xF195,'Software version']];
+function statusTags(st,kwp){
+  if(kwp)return [['stored','warn']];
+  const t=[];
+  if(st&0x08)t.push(['confirmed','bad']);
+  if(st&0x04)t.push(['pending','warn']);
+  if(st&0x01)t.push(['failing right now','bad']);else if(st&0x02)t.push(['failed this drive','warn']);
+  if(st&0x80)t.push(['warning light requested','bad']);
+  if(!(st&0x8F)&&(st&0x20))t.push(['history — not failing now','mute']);
+  return t;
+}
+function moduleCard(mod){
+  let h='<div class="row"><b>'+esc(modName(mod))+'</b>';
+  if(mod.dtc)h+=mod.dtc.ok?'<span class="tag '+(mod.dtc.list.length?'bad':'ok')+'">'+(mod.dtc.list.length?mod.dtc.list.length+' fault code(s)':'no fault codes')+'</span>':'<span class="tag">fault codes not readable</span>';
+  h+='</div>';
+  if(mod.info.length)h+='<table style="margin-top:6px">'+mod.info.map(x=>'<tr><th style="width:200px">'+esc(x[0])+'</th><td>'+esc(x[1])+'</td></tr>').join('')+'</table>';
+  else h+='<div class="mute" style="margin-top:4px">Present, but it gives out no identification.</div>';
+  if(mod.dtc&&!mod.dtc.ok)h+='<div class="mute" style="margin-top:8px">'+esc(mod.dtc.why)+'</div>';
+  if(mod.dtc&&mod.dtc.ok){
+    if(mod.dtc.partial)h+='<div class="warn" style="margin-top:8px">The full list was too long for the adapter, so this shows only '+esc(mod.dtc.partial)+' codes.</div>';
+    for(const d of mod.dtc.list){const i=dtcInfo(d.code),ft=d.failureType?FTB[d.failureType]:null;
+      h+='<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div class="row"><span class="code">'+d.code+(d.failureType!=null?'-'+hex2(d.failureType):'')+'</span>'+
+        statusTags(d.status,d.kwp).map(t=>'<span class="tag '+t[1]+'">'+t[0]+'</span>').join('')+(i.generic?'':'<span class="tag">manufacturer-specific</span>')+'<span class="tag">status '+hex2(d.status)+'</span></div>'+
+        '<div style="margin-top:4px">'+esc(i.desc)+(ft?' — '+esc(ft):'')+'</div>'+
+        snapLine(d)+
+        (i.steps.length?'<ul>'+i.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+        '<div style="margin-top:4px"><a class="info" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(d.code+' '+((S.vehicle&&S.vehicle.dec&&[S.vehicle.dec.year,S.vehicle.dec.model].filter(Boolean).join(' '))||'')+' fault code')+'">Search this code for your vehicle</a></div></div>';}
+  }
+  if(mod.cleared){const c=mod.cleared;
+    h+='<div class="note" style="margin-top:12px"><b>Cleared at '+c.at.toLocaleTimeString()+'.</b> '+
+      (c.returned.length?'Came straight back: '+c.returned.map(x=>'<span class="code" style="font-size:13px">'+x+'</span>').join(' ')+'. ':'Nothing came back yet. ')+
+      (c.gone.length?'Not back so far: '+c.gone.map(x=>'<span class="code" style="font-size:13px">'+x+'</span>').join(' ')+'. ':'')+
+      'Many faults are only re-tested at start-up, so switch the ignition off and on, then read the codes again to be sure.</div>';}
+  if(mod.clearMsg)h+='<div class="note" style="margin-top:12px;border-color:var(--bad)">'+esc(mod.clearMsg)+'</div>';
+  if(mod.dtc&&mod.dtc.ok&&mod.dtc.list.length&&S.clearAsk!==mod.key)h+='<div style="margin-top:12px"><button class="danger" data-act="ask" data-key="'+mod.key+'">Clear this module\'s codes…</button></div>';
+  if(S.clearAsk===mod.key){const chk=S.clearChk,air=/airbag/i.test(modName(mod))||mod.dtc.list.some(d=>/^B00/.test(d.code));
+    h+='<div style="margin-top:12px;border:1px solid var(--bad);border-radius:8px;padding:12px"><b class="bad">Clear '+mod.dtc.list.length+' code(s) in '+esc(modName(mod))+'?</b>'+
+      '<ul><li>This erases the codes and their snapshots in this module only. Download a report first if you want a record.</li><li>It is not a repair: a fault that is still present comes straight back.</li>'+
+      (air?'<li><b>Airbag system:</b> a clear light does not prove the airbags work. If any code returns, have the fault repaired.</li>':'')+'</ul>'+
+      (chk?'<div>'+chk.items.map(i=>'<div class="'+(i.ok?'ok':'bad')+'">'+(i.ok?'✓ ':'✗ ')+esc(i.label)+(i.ok?'':' — '+esc(i.reason))+'</div>').join('')+'</div>':'<div class="mute">Checking safety conditions…</div>')+
+      '<div class="row" style="margin-top:10px"><button class="danger" data-act="do" data-key="'+mod.key+'"'+(chk&&chk.ok?'':' disabled')+'>Yes, clear these codes</button><button data-act="cancel">Cancel</button><button data-act="recheck" data-key="'+mod.key+'">Re-check</button></div></div>';}
+  const c=mod.el||(mod.el=el('div','card'));c.innerHTML=h;return c;
+}
+function modBusy(on){S.modStop=false;S.paused=on||!!S.userPause;$('#bMod').disabled=on||!S.connected;$('#bModDtc').disabled=on||!S.connected||!(S.modules&&S.modules.length);$('#bModStop').disabled=!on;}
+async function scanModules(){
+  const o=$('#modOut'),m=$('#modMsg'),ext=S.elm.ext,cands=[];
+  if(ext)for(let a=0;a<=0xFF;a++){if(a!==0xF1)cands.push(D.addr29(a));}
+  else for(let id=0x700;id<=0x7F7;id++)if(!(id&8))cands.push(D.addr11(id));
+  modBusy(true);o.innerHTML='';const found=[];S.modules=found;
+  const txt=b=>{const t=b.filter(x=>x>=32&&x<127).map(x=>String.fromCharCode(x)).join('').trim();return t.length>=3?t:null;};
+  try{
+    for(let i=0;i<cands.length&&!S.modStop&&S.connected;i++){
+      const a=cands[i];m.textContent='Checking address '+(i+1)+' of '+cands.length+' — '+found.length+' module(s) found';
+      const r=await S.elm.send([0x3E,0x00],{physical:a,timeoutMs:150});
+      if(!r.length)continue;
+      const mod={key:r[0].key,addr:a,info:[],dtc:null};found.push(mod);
+      for(const [did,label] of IDENT){
+        if(S.modStop)break;
+        const d=await S.elm.send([0x22,did>>8,did&255],{physical:a,timeoutMs:400}).catch(()=>[]);
+        if(d.length&&d[0].data[0]===0x62){const t=txt(d[0].data.slice(3));if(t)mod.info.push([label,t]);}
+      }
+      o.appendChild(moduleCard(mod));
+    }
+    m.textContent=(S.modStop?'Stopped. ':'Scan complete. ')+found.length+' module(s) found on this bus.';
+    if(!found.length)o.innerHTML='<div class="card">No module answered. Some vehicles only expose the engine and transmission computers on the diagnostic socket\'s CAN pins.</div>';
+  }catch(e){flash('Module scan stopped: '+e.message);m.textContent='';}
+  modBusy(false);
+}
+async function readOneModule(mod){
+  const uds=new D.UdsClient(S.link,mod.addr,{p2:1000,p2Star:6000});
+  // Widest useful mask first; narrower ones if the answer does not fit the adapter's buffer.
+  for(const [mask,what] of [[0xAF,null],[0x0D,'current, pending and confirmed'],[0x08,'confirmed']]){
+    S.elm.log('tx','to '+mod.key+'  1902'+hex2(mask));
+    try{const list=await uds.readDtcs(mask);S.elm.log('rx',mod.key+'  '+(list.length?list.map(d=>d.code+'-'+hex2(d.failureType)+':'+hex2(d.status)).join(' '):'no codes'));return {ok:true,list,partial:what};}
+    catch(e){
+      S.elm.log('er',mod.key+'  '+e.message);
+      if(e.code==='capability')continue;
+      if(e.code==='timeout')return {ok:false,why:'The module did not answer the fault-code request.'};
+      if(e.code!=='negative')throw e;
+      if(![0x11,0x12,0x7E,0x7F].includes(e.nrc))return {ok:false,why:'The module refused the fault-code request ('+(D.NRC[e.nrc]||'code '+hex2(e.nrc))+').'};
+      // Older modules: KWP2000 readDiagnosticTroubleCodesByStatus (2-byte codes).
+      const r=await S.elm.send([0x18,0x00,0xFF,0x00],{physical:mod.addr,timeoutMs:1000}).catch(()=>[]);
+      if(r.length&&r[0].data[0]===0x58){const d=r[0].data,list=[];for(let i=2;i+2<d.length;i+=3)if(d[i]||d[i+1])list.push({code:dtcStr(d[i],d[i+1]),failureType:null,status:d[i+2],kwp:true});return {ok:true,list,partial:null};}
+      return {ok:false,why:'This module does not support the standard fault-code requests; it needs a Land Rover-specific tool.'};
+    }
+  }
+  return {ok:false,why:'This module holds more fault codes than the adapter can transfer in one answer.'};
+}
+/* ---- guarded per-module clear ---- */
+function clearLocks(mod){
+  // Engine and transmission lose learned values on a clear, so those need the engine off.
+  const powertrain=/^(Engine|Transmission)/.test(ecuName(mod.key));
+  return [D.Interlocks.stationary(),D.Interlocks.batteryAbove(12.0),...(powertrain?[D.Interlocks.engineOff()]:[])];
+}
+async function vehicleState(){
+  const one=async pid=>{try{const d=await readPidRaw(S.elm,pid,'01','',D.Priority.interactive);return d?PIDS[pid].f(...d):null;}catch(e){return null;}};
+  return {rpm:await one(0x0C),speedKph:await one(0x0D),voltage:await S.elm.voltage().catch(()=>null)};
+}
+async function askClear(mod){
+  S.clearAsk=mod.key;S.clearChk=null;mod.clearMsg=null;moduleCard(mod);
+  S.clearChk=D.evaluateInterlocks(clearLocks(mod),await vehicleState());
+  if(S.clearAsk===mod.key)moduleCard(mod);
+}
+async function doClear(mod){
+  modBusy(true);
+  try{
+    // Conditions are read again at the moment of the write, not trusted from when the panel opened.
+    const chk=D.evaluateInterlocks(clearLocks(mod),await vehicleState());S.clearChk=chk;
+    if(!chk.ok){moduleCard(mod);modBusy(false);return;}
+    const before=mod.dtc.list.map(d=>d.code+(d.failureType!=null?'-'+hex2(d.failureType):''));
+    S.elm.log('tx','to '+mod.key+'  14FFFFFF  (clear codes)');
+    let unconfirmed=false;
+    try{await new D.UdsClient(S.link,mod.addr,{p2:1500,p2Star:8000}).clearDtcs();}
+    catch(e){
+      // A module can take longer to finish than the adapter listens. Judge by the re-read instead of assuming failure.
+      if(e.code==='timeout'){unconfirmed=true;S.elm.log('er',mod.key+'  no confirmation in time; checking by re-reading');await sleep(4000);await S.elm.send([0x3E,0x00],{physical:mod.addr,timeoutMs:600}).catch(()=>[]);}
+      else{
+      S.elm.log('er',mod.key+'  '+e.message);S.clearAsk=null;
+      mod.clearMsg=e.code==='negative'?'The module refused to clear its codes ('+(D.NRC[e.nrc]||'code '+hex2(e.nrc))+'). Some modules only accept this with the ignition on and the engine off.':'The clear request failed: '+e.message;
+      moduleCard(mod);modBusy(false);return;}
+    }
+    if(!unconfirmed)S.elm.log('rx',mod.key+'  clear acknowledged');
+    S.clearAsk=null;$('#modMsg').textContent='Cleared. Re-reading '+modName(mod)+'…';
+    await sleep(2000);
+    mod.dtc=await readOneModule(mod);
+    if(mod.dtc.ok&&mod.dtc.list.length)await readSnapshots(mod);
+    const after=mod.dtc.ok?mod.dtc.list.map(d=>d.code+(d.failureType!=null?'-'+hex2(d.failureType):'')):[];
+    mod.cleared={at:new Date(),before,returned:before.filter(x=>after.includes(x)),gone:before.filter(x=>!after.includes(x))};
+    (S.clearLog=S.clearLog||[]).push({module:modName(mod),...mod.cleared});
+    moduleCard(mod);updateSummary();$('#modMsg').textContent='Cleared '+modName(mod)+': '+mod.cleared.gone.length+' code(s) gone, '+mod.cleared.returned.length+' came straight back.';
+  }catch(e){flash('Clear stopped: '+e.message);}
+  modBusy(false);
+}
+async function readSnapshots(mod){
+  const uds=new D.UdsClient(S.link,mod.addr,{p2:1000,p2Star:6000});
+  for(const d of mod.dtc.list){
+    if(S.modStop||!S.connected)return;
+    if(d.kwp||d.dtc==null)continue;
+    try{const raw=await uds.readDtcSnapshot(d.dtc);d.snap=parseSnapshot(raw)||{error:'none stored'};S.elm.log('rx',mod.key+'  snapshot '+d.code+'  '+D.hex(raw).slice(0,80));}
+    catch(e){
+      if(e.code==='negative')d.snap={error:e.nrc===0x31||e.nrc===0x12||e.nrc===0x11?'none stored for this code':'refused ('+(D.NRC[e.nrc]||hex2(e.nrc))+')'};
+      else if(e.code==='capability')d.snap={error:'too long for this adapter'};
+      else if(e.code==='timeout')d.snap={error:'no answer'};
+      else throw e;
+    }
+  }
+}
+async function readOdometer(){
+  // The vehicle-wide odometer identifier, so snapshots can say how long ago a code was logged.
+  for(const mod of S.modules||[]){
+    const r=await S.elm.send([0x22,0xDD,0x01],{physical:mod.addr,timeoutMs:400}).catch(()=>[]);
+    if(r.length&&r[0].data[0]===0x62&&r[0].data.length>=6){const d=r[0].data;const v=(d[3]<<16)|(d[4]<<8)|d[5];if(v>0&&v<0xFFFFFF)return v;}
+    if(mod!==S.modules[0]&&S.modules.indexOf(mod)>=2)break;
+  }
+  return null;
+}
+async function readModuleCodes(){
+  const m=$('#modMsg'),mods=S.modules||[];modBusy(true);
+  try{
+    S.odoNow=await readOdometer();
+    for(let i=0;i<mods.length&&!S.modStop&&S.connected;i++){
+      m.textContent='Reading fault codes: module '+(i+1)+' of '+mods.length+' — '+modName(mods[i]);
+      mods[i].dtc=await readOneModule(mods[i]);moduleCard(mods[i]);
+      if(mods[i].dtc.ok&&mods[i].dtc.list.length){m.textContent='Reading snapshots: module '+(i+1)+' of '+mods.length+' — '+modName(mods[i]);await readSnapshots(mods[i]);moduleCard(mods[i]);}
+    }
+    const n=mods.reduce((a,x)=>a+(x.dtc&&x.dtc.ok?x.dtc.list.length:0),0),un=mods.filter(x=>x.dtc&&!x.dtc.ok).length;
+    m.textContent=(S.modStop?'Stopped. ':'Done. ')+n+' fault code(s) across '+mods.length+' module(s)'+(un?'; '+un+' module(s) could not be read':'')+(S.odoNow!=null?'. Odometer now '+S.odoNow.toLocaleString()+' km':'')+'.';
+    S.modCodesAt=new Date();updateSummary();$('#bReport').disabled=false;
+  }catch(e){flash('Reading stopped: '+e.message);m.textContent='';}
+  modBusy(false);
+}
+
+/* ---- wiring ---- */
+$('#modOut').onclick=e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const mod=(S.modules||[]).find(x=>x.key===b.dataset.key);
+  if(b.dataset.act==='cancel'){const k=S.clearAsk;S.clearAsk=null;const m=(S.modules||[]).find(x=>x.key===k);if(m)moduleCard(m);return;}
+  if(!mod||!S.connected)return;
+  if(b.dataset.act==='ask'||b.dataset.act==='recheck'){const prev=(S.modules||[]).find(x=>x.key===S.clearAsk);S.clearAsk=null;if(prev&&prev!==mod)moduleCard(prev);askClear(mod);}
+  else if(b.dataset.act==='do')doClear(mod);};
+$('#bMod').onclick=scanModules;$('#bModDtc').onclick=readModuleCodes;$('#bModStop').onclick=()=>{S.modStop=true;};
+const guard=fn=>async()=>{S.paused=true;try{await fn();}catch(e){flash('That did not work: '+e.message);}S.paused=!!S.userPause;};
+$('#nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;S.tab=t;$$('#nav button').forEach(b=>b.classList.toggle('act',b===e.target));$$('main section').forEach(s=>s.classList.toggle('act',s.id===t));};
+$('#bBle').onclick=()=>connect('ble');$('#bSer').onclick=()=>connect('serial');$('#bDemo').onclick=()=>connect('demo');$('#bDis').onclick=disconnect;
+$('#bScan').onclick=fullScan;$('#bReport').onclick=report;$('#bCsv').onclick=csv;
+$('#bPoll').onclick=()=>{S.userPause=!S.userPause;S.paused=S.userPause;$('#bPoll').textContent=S.userPause?'Resume':'Pause';};
+$('#bUnits').onclick=()=>{S.imperial=!S.imperial;$('#bUnits').textContent='Units: '+(S.imperial?'imperial':'metric');buildDash();Object.keys(S.latest).forEach(p=>paint(p==='V'?'V':+p));};
+$('#bDtc').onclick=guard(async()=>{await readDtcsUI();updateSummary();});
+$('#bClr').onclick=()=>{$('#clrBox').style.display='';};$('#bClrNo').onclick=()=>{$('#clrBox').style.display='none';};$('#bClrYes').onclick=guard(clearCodes);
+$('#bFrz').onclick=guard(readFreezeUI);$('#bRdy').onclick=guard(readReadinessUI);$('#bVeh').onclick=guard(vehicleUI);
+$('#bHealth').onclick=guard(async()=>{await healthUI();updateSummary();});
+const sendTerm=async()=>{const i=$('#termIn'),c=i.value.trim().toUpperCase().replace(/\s+/g,'');if(!c||!S.connected)return;
+  try{
+    if(/^(AT|ST)/.test(c)){
+      if(!S.elm.elm){logTerm('er','Adapter commands are not available in demo mode.');return;}
+      if(/^AT(SP|TP|Z|D$|WS|PP|CAF|H|S\d|E|L)/.test(c)){logTerm('er','Blocked: that command would change adapter settings this app depends on.');return;}
+      i.value='';await S.elm.elm.driver.command(c,8000);return;
+    }
+    if(!/^([0-9A-F]{2}){1,7}$/.test(c)){logTerm('er','Enter 1 to 7 bytes of hex, for example 010C.');return;}
+    if(/^(04|08|10|11|14|27|28|2E|2F|31|34|35|36|37|3D|85)/.test(c)){logTerm('er','Blocked: service '+c.slice(0,2)+' changes something on the vehicle. Use the dedicated, guarded buttons instead.');return;}
+    i.value='';await S.elm.obd(c);
+  }catch(e){logTerm('er',e.message);}};
+$('#bSend').onclick=sendTerm;$('#termIn').onkeydown=e=>{if(e.key==='Enter')sendTerm();};$('#bTermClr').onclick=()=>{$('#term').innerHTML='';};
+buildDash();
+if(DRIVE)driveStart();
+if(!navigator.bluetooth){$('#bBle').disabled=true;$('#bBle').title='Web Bluetooth is not available in this browser';}
+if(!navigator.serial){$('#bSer').disabled=true;}
+if(!navigator.bluetooth&&!navigator.serial)flash('This browser cannot reach Bluetooth or serial devices. Open this file in Google Chrome on your Mac. Demo mode still works here.');
+</script>
+</body>
+</html>
