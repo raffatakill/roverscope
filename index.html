@@ -57,7 +57,7 @@ ul{margin:4px 0 0;padding-left:18px}li{margin:2px 0}
 
 /* Drive mode: gauges only, sized for an in-car landscape screen */
 #driveOverlay{display:none}
-body.drive nav,body.drive #dashHint,body.drive #bSer,body.drive h1{display:none}
+body.drive nav,body.drive #dashHint,body.drive #bSer,body.drive h1,body.drive #proto{display:none!important}
 body.drive header{padding:6px 12px;gap:8px;background:transparent;border:0;position:fixed;top:0;left:0;right:0;z-index:5;pointer-events:none}
 body.drive header>*{pointer-events:auto}
 body.drive header button{padding:5px 10px;font-size:12px;opacity:.55}
@@ -73,6 +73,33 @@ body.drive #dashSmall .gauge:nth-child(n+6){display:none}
 body.drive #dashSmall .gauge svg{max-height:calc(34vh - 30px)}
 body.drive #msg{position:fixed;bottom:0;left:0;right:0;z-index:6;text-align:center}
 body.drive:not(.live) #driveOverlay{display:flex;position:fixed;inset:0;z-index:4;background:rgba(8,11,15,.82);flex-direction:column;align-items:center;justify-content:center;gap:18px}
+/* Cockpit: the drive-mode instrument panel */
+#cockpit{display:none}
+body.drive main section#dash{display:none!important}
+body.drive main section#cockpit{display:grid!important;grid-template-columns:1fr .92fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px;height:calc(100vh - 44px)}
+body.drive{background:radial-gradient(ellipse at 50% 30%,#141a18 0%,#090c0b 70%)}
+.ck-big{display:flex;align-items:center;justify-content:center;min-height:0}
+.ck-big svg{height:100%;max-width:100%}
+.ck-center{display:flex;flex-direction:column;justify-content:space-between;min-height:0;padding:4px 2px}
+.ck-top{text-align:center;font-family:Georgia,'Noto Serif',serif;letter-spacing:3px;color:#c8a96a;font-size:13px;text-transform:uppercase}
+.ck-top b{color:#ece6d8;font-weight:400;letter-spacing:1px;font-size:22px;display:block;margin-top:2px}
+.ck-scene{flex:1;min-height:0;display:flex;align-items:center}.ck-scene svg{width:100%;height:auto;max-height:100%}
+.ck-odo{display:flex;justify-content:center;align-items:baseline;gap:3px;margin:2px 0 6px}
+.ck-odo i{font:600 20px/1 ui-monospace,Menlo,monospace;font-style:normal;color:#ece6d8;background:linear-gradient(#1d2321,#0c0f0e);border:1px solid #2c3431;border-radius:4px;padding:5px 5px;min-width:19px;text-align:center}
+.ck-odo span{color:#8d968f;font-size:11px;letter-spacing:2px;margin-left:6px;font-family:Georgia,'Noto Serif',serif}
+.ck-fuel{display:flex;align-items:center;gap:8px;font-family:Georgia,'Noto Serif',serif;color:#8d968f;font-size:12px;letter-spacing:1px}
+.ck-fuel .bar{flex:1;height:9px;margin:0;background:#151a18;border:1px solid #2c3431;border-radius:6px}
+.ck-fuel .bar i{background:linear-gradient(90deg,#8a7340,#d8be83);border-radius:6px;transition:width .6s}
+.ck-fuel.low .bar i{background:linear-gradient(90deg,#8a3d2c,#e0704f)}
+.ck-fuel b{color:#ece6d8;font-weight:400;min-width:38px;text-align:right}
+.ck-row{grid-column:1/4;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ck-small{height:24vh;display:flex;justify-content:center;cursor:pointer}.ck-small svg{height:100%}
+.ck-big.tap{cursor:pointer}
+.ckg text{font-family:Georgia,'Noto Serif',serif;text-anchor:middle;dominant-baseline:middle}
+.ckg .num{fill:#b9c0b8;font-size:11px}.ckg .ttl{fill:#c8a96a;font-size:8px;letter-spacing:2.5px}
+.ckg .val{fill:#f3eee2;font-size:26px}.ckg .unit{fill:#8d968f;font-size:8px;letter-spacing:1.5px}
+.ckg .ndl{transition:transform .32s cubic-bezier(.3,.9,.4,1);transform-origin:100px 100px}
+.ckg.sweep .ndl{transition:transform .9s ease-in-out}
 #driveOverlay button.go{font-size:30px;padding:26px 54px;border-radius:16px;background:var(--acc);color:#1a1205;border:0;font-weight:700}
 #driveOverlay .sub{color:var(--mute);font-size:15px;text-align:center;max-width:520px}
 #msg{padding:9px 20px;background:#2b1d0a;color:#f3c77a;border-bottom:1px solid var(--line);display:none}
@@ -123,6 +150,8 @@ body.drive:not(.live) #driveOverlay{display:flex;position:fixed;inset:0;z-index:
   <div class="grid" id="ovTiles"></div>
   <div class="card" style="margin-top:14px"><h2>Summary</h2><div id="ovSum" class="mute">Connect and run a full scan to see the vehicle summary.</div></div>
 </section>
+
+<section id="cockpit"></section>
 
 <section id="dash">
   <div id="dashHint" class="card mute">Connect to the vehicle to bring the gauges to life. While this tab is open only the gauge sensors are polled, so the needles update as fast as the adapter allows.</div>
@@ -1502,7 +1531,7 @@ function demoVehicle(bus){
   const bitmap=(list,base)=>{const b=[0,0,0,0];for(const p of list)if(p>base&&p<=base+0x20){const i=p-base-1;b[i>>3]|=0x80>>(i&7);}if(list.some(p=>p>base+0x20))b[3]|=1;return b;};
   const pids=()=>{const t=(Date.now()-t0)/1000,j=()=>Math.random()-.5,rpm=Math.round((655+j()*30)*4),o2=v=>[Math.max(0,Math.min(255,Math.round(v*200))),128];
     return {0x01:[cleared?0:0x81,0x07,0xE5,cleared?0xE5:0x04],0x04:[56+Math.round(j()*4)],0x05:[137],0x06:[132+Math.round(j()*4)],0x07:[146],
-      0x08:[129+Math.round(j()*4)],0x09:[132],0x0B:[32],0x0C:[rpm>>8,rpm&255],0x0D:[0],0x0E:[152],0x0F:[81],
+      0x08:[129+Math.round(j()*4)],0x09:[132],0x0B:[32],0x0C:[rpm>>8,rpm&255],0x0D:[(typeof window!=='undefined'&&window.DRIVE)?Math.max(0,Math.round(55+60*Math.sin(t/7))-25):0],0x0E:[152],0x0F:[81],
       0x10:[1,0xCC+Math.round(j()*10)],0x11:[36],0x14:o2(.45+.38*Math.sin(t*2.2)),0x15:o2(.66+j()*.02),
       0x18:o2(.45+.38*Math.sin(t*2+1)),0x19:o2(.64+j()*.02),0x1C:[1],0x1F:[(t>>8)&255,t&255],0x21:[0,cleared?0:120],
       0x2F:[193],0x31:cleared?[0,0]:[0x08,0xFC],0x33:[101],0x42:[0x37,0x14+Math.round(j()*40)],0x46:[63],0x51:[1],0x5C:[141]};};
@@ -1837,6 +1866,7 @@ function setConnected(on,label){
   ['#bBle','#bSer','#bDemo'].forEach(s=>$(s).disabled=on);
   $('#intro').style.display=on?'none':'';
   if(!on){S.polling=false;S.modStop=true;}
+  if(!on&&DRIVE){CK.target=0;}
   $('#dashHint').style.display=on?'none':'';$('#bModDtc').disabled=!on||!(S.modules&&S.modules.length);
 }
 
@@ -1867,7 +1897,7 @@ async function connect(kind,known){
     S.link=link;S.elm=sess;
     S.supported=await getSupported(sess);S.latest={};S.hist={};S.stats={};S.csv=[];S.fails=0;S.misses=0;
     S.selected=new Set(CORE.filter(p=>S.supported.has(p)));S.modules=null;S.clearAsk=null;S.clearLog=[];$('#modOut').innerHTML='';$('#modMsg').textContent='';
-    setConnected(true,sess.name);flash(S.demo?'Demo mode: every reading on this page is simulated, not from your vehicle.':'',true);
+    setConnected(true,sess.name);flash(S.demo&&!DRIVE?'Demo mode: every reading on this page is simulated, not from your vehicle.':'',true);
     buildChips();buildTiles();buildDash();pollLoop();
     if(DRIVE)driveLive();else readReadinessUI().catch(()=>{});
   }catch(e){
@@ -1878,8 +1908,117 @@ async function connect(kind,known){
 }
 async function disconnect(){S.userDisc=true;S.polling=false;const l=S.link;setConnected(false);try{await l.close();}catch(_){}flash('');}
 
+/* ---- cockpit (drive-mode instrument panel) ---- */
+const CK={v:0,target:0,acc:0,wheel:0,road:0,far:0,last:0,odo:null,odoAt:0,small:null};
+const CK_CHOICES=()=>DASH.filter(g=>!g.big&&(g.p==='V'||S.supported.has(g.p)||!S.connected));
+function ckLoad(){try{const a=JSON.parse(localStorage.getItem('rs.small')||'null');if(Array.isArray(a)&&a.length===4)return a;}catch(e){}return [0x05,'V',0x04,0x11];}
+function ckSave(){try{localStorage.setItem('rs.small',JSON.stringify(CK.small));}catch(e){}}
+const ckPids=()=>[...new Set([0x0C,0x0D,0x2F,0x46,...CK.small])].filter(p=>p==='V'||S.supported.has(p));
+function ckGauge(g,big){
+  const pt=(a,r)=>[(100+r*Math.cos(a*Math.PI/180)).toFixed(1),(100+r*Math.sin(a*Math.PI/180)).toFixed(1)];
+  const ang=v=>135+270*Math.max(0,Math.min(1,(v-g.min)/(g.max-g.min)));
+  const arc=(a,b,r)=>{const [x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return 'M'+x1+' '+y1+'A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+x2+' '+y2;};
+  const id='g'+String(g.p).replace(/\W/g,'')+(big?'b':'s');
+  let h='<svg class="ckg" viewBox="0 0 200 200"><defs><linearGradient id="bz'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9dcc0"/><stop offset=".35" stop-color="#6f6247"/><stop offset=".65" stop-color="#d9c79d"/><stop offset="1" stop-color="#4d4431"/></linearGradient>'+
+    '<radialGradient id="fc'+id+'" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#1b211f"/><stop offset="1" stop-color="#070909"/></radialGradient></defs>'+
+    '<circle cx="100" cy="100" r="98" fill="url(#bz'+id+')"/><circle cx="100" cy="100" r="94.5" fill="#050606"/><circle cx="100" cy="100" r="92.5" fill="url(#fc'+id+')"/>'+
+    '<path d="'+arc(135,405,82)+'" fill="none" stroke="#2a312e" stroke-width="1"/>';
+  for(const z of g.zones||[])h+='<path d="'+arc(ang(z[0]),ang(z[1]),84.5)+'" fill="none" stroke="'+(z[2]==='bad'?'#b4442f':'#b58a2c')+'" stroke-width="4"/>';
+  const n=Math.round((g.max-g.min)/g.step),sub=big?5:2;
+  for(let i=0;i<=n*sub;i++){const v=g.min+i*g.step/sub,a=ang(v),major=i%sub===0,[x1,y1]=pt(a,major?72:77),[x2,y2]=pt(a,82);
+    h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(major?'#e6dfcf':'#59625c')+'" stroke-width="'+(major?1.6:.8)+'"/>';
+    if(major){const [tx,ty]=pt(a,big?61:59),lab=g.k?v:gConv(g,v);h+='<text class="num" x="'+tx+'" y="'+ty+'"'+(big?'':' style="font-size:12px"')+'>'+(Math.abs(lab)>=100?Math.round(lab/5)*5:Math.round(lab*10)/10)+'</text>';}}
+  const SHORT={'Battery / charging':'Battery','Engine load':'Load','Oil temperature':'Oil temp','Manifold pressure':'Manifold','Fuel level':'Fuel'};
+  h+='<text class="ttl" x="100" y="'+(big?72:68)+'"'+(big?'':' style="font-size:11px;letter-spacing:2px"')+'>'+esc((big?g.t:(SHORT[g.t]||g.t)).toUpperCase())+'</text><text class="val" x="100" y="'+(big?146:148)+'"'+(big?'':' style="font-size:22px"')+'>–</text><text class="unit" x="100" y="'+(big?163:165)+'">'+esc(g.k?'RPM':gUnit(g).toUpperCase())+'</text>'+
+    '<g class="ndl" style="transform:rotate(135deg)"><path d="M84 100L100 97.2L176 99.3L176 100.7L100 102.8Z" fill="#d9532f"/><path d="M100 99.2L176 99.6L176 100.4L100 100.8Z" fill="#ff9a78"/></g>'+
+    '<circle cx="100" cy="100" r="9" fill="url(#bz'+id+')"/><circle cx="100" cy="100" r="5.5" fill="#0b0d0c"/></svg>';
+  return {h,ang};
+}
+function ckScene(){ // an original, generic SUV; wheels, road and body are animated from road speed
+  const wheel=x=>'<g transform="translate('+x+' 124)"><circle r="31" fill="#0b0e0d"/><circle r="25" fill="#111413" stroke="#2c3330" stroke-width="2"/><g class="ck-wheel"><circle r="16.5" fill="none" stroke="#b9bfc2" stroke-width="2.4"/>'+
+    [0,72,144,216,288].map(a=>'<path d="M0 -3.4L15.5 -2L15.5 2L0 3.4Z" fill="#c9ced1" transform="rotate('+a+')"/>').join('')+'<circle r="4.6" fill="#8b9296"/></g></g>';
+  return '<svg viewBox="0 0 400 176"><defs><linearGradient id="ckb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset=".5" stop-color="#b3bac0"/><stop offset="1" stop-color="#6d757c"/></linearGradient>'+
+    '<linearGradient id="ckw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a44"/><stop offset="1" stop-color="#0d1317"/></linearGradient>'+
+    '<clipPath id="ckc"><rect x="0" y="0" width="400" height="176"/></clipPath></defs><g clip-path="url(#ckc)">'+
+    '<g id="ckFar" opacity=".5"><path d="M0 132Q60 96 120 124T240 118T400 132T520 124T640 118T800 132V150H0Z" fill="#151c19"/></g>'+
+    '<rect x="0" y="149" width="400" height="27" fill="#0c0f0e"/><line x1="0" y1="149.5" x2="400" y2="149.5" stroke="#2c3431"/>'+
+    '<g id="ckRoad">'+Array.from({length:13},(_,i)=>'<rect x="'+(i*40-40)+'" y="161" width="20" height="2.2" fill="#6f6247"/>').join('')+'</g>'+
+    '<ellipse cx="200" cy="151" rx="172" ry="5" fill="#000" opacity=".55"/>'+
+    '<g id="ckCar"><g id="ckBody">'+
+      '<path d="M38 124L38 92Q38 84 44 78L60 48Q63 43 72 43L246 43Q256 43 262 49L292 77L346 84Q364 87 367 100L368 124Z" fill="url(#ckb)"/>'+
+      '<path d="M38 112L368 112L368 124L38 124Z" fill="#23292c"/>'+
+      '<path d="M70 50L112 50L112 76L56 76Z" fill="url(#ckw)"/><path d="M118 50L176 50L176 76L118 76Z" fill="url(#ckw)"/><path d="M182 50L244 50Q250 50 254 54L278 76L182 76Z" fill="url(#ckw)"/>'+
+      '<path d="M115 80L115 111M179 80L179 111M246 80L250 111" stroke="#7b848b" stroke-width="1" fill="none"/><rect x="150" y="84" width="14" height="2.6" rx="1.3" fill="#5f686f"/><rect x="214" y="84" width="14" height="2.6" rx="1.3" fill="#5f686f"/>'+
+      '<path d="M350 88Q363 90 365 99L352 98Z" fill="#fff6d8" opacity=".9"/><rect id="ckBrake" x="38" y="84" width="5" height="13" rx="1.5" fill="#ff3b1f" opacity=".2"/>'+
+    '</g>'+wheel(104)+wheel(296)+'</g></g></svg>';
+}
+function buildCockpit(){
+  const c=$('#cockpit');if(!c||!DRIVE)return;
+  CK.small=CK.small||ckLoad();
+  const big=p=>{const g=DASH.find(x=>x.p===p),r=ckGauge(g,true);return '<div class="ck-big'+(p===0x0D?' tap':'')+'" data-ck="'+p+'">'+r.h+'</div>';};
+  let h=big(0x0C)+'<div class="ck-center"><div class="ck-top"><span id="ckInfo">RoverScope</span><b id="ckClock"></b></div><div class="ck-scene">'+ckScene()+'</div>'+
+    '<div><div class="ck-odo" id="ckOdo"></div><div class="ck-fuel" id="ckFuel"><span>E</span><div class="bar"><i></i></div><span>F</span><b>–</b></div></div></div>'+big(0x0D)+'<div class="ck-row">';
+  CK.small.forEach((p,i)=>{const g=DASH.find(x=>x.p===p)||DASH[2];h+='<div class="ck-small" data-ck="'+g.p+'" data-slot="'+i+'">'+ckGauge(g,false).h+'</div>';});
+  c.innerHTML=h+'</div>';
+  for(const d of c.querySelectorAll('[data-ck]')){const p=d.dataset.ck==='V'?'V':+d.dataset.ck,g=DASH.find(x=>x.p===p);d._g=g;d._ang=v=>135+270*Math.max(0,Math.min(1,(v-g.min)/(g.max-g.min)));}
+  ckOdoPaint();Object.keys(S.latest).forEach(k=>ckPaint(k==='V'?'V':+k));
+}
+function ckOdoPaint(){
+  const o=$('#ckOdo');if(!o)return;
+  if(CK.odo==null){o.innerHTML='<span style="margin:0">ODOMETER —</span>';return;}
+  const [v,u]=conv(CK.odo,'km');o.innerHTML=String(Math.round(v)).padStart(6,'0').split('').map(d=>'<i>'+d+'</i>').join('')+'<span>'+u.toUpperCase()+'</span>';
+}
+function ckPaint(p){
+  if(!DRIVE)return;const val=S.latest[p];if(val===undefined)return;
+  if(p===0x0D)CK.target=val;
+  if(p===0x2F){const f=$('#ckFuel');if(f){f.querySelector('.bar i').style.width=Math.max(0,Math.min(100,val))+'%';f.querySelector('b').textContent=Math.round(val)+'%';f.classList.toggle('low',val<15);}}
+  if(p===0x46){const [t,u]=conv(val,'°C');const e=$('#ckInfo');if(e)e.textContent='Outside '+Math.round(t)+' '+u;}
+  for(const d of document.querySelectorAll('#cockpit [data-ck="'+p+'"]')){const g=d._g;
+    d.querySelector('.ndl').style.transform='rotate('+d._ang(g.k?val*g.k:val)+'deg)';
+    d.querySelector('.val').textContent=g.k?Math.round(val):fmt(p,val)[0];}
+}
+function ckSweep(){ // needles swing to full scale and back when the car connects
+  const gs=[...document.querySelectorAll('#cockpit .ckg')];gs.forEach(g=>{g.classList.add('sweep');g.querySelector('.ndl').style.transform='rotate(405deg)';});
+  setTimeout(()=>{gs.forEach(g=>{g.querySelector('.ndl').style.transform='rotate(135deg)';});setTimeout(()=>{gs.forEach(g=>g.classList.remove('sweep'));Object.keys(S.latest).forEach(k=>ckPaint(k==='V'?'V':+k));},950);},950);
+}
+async function ckOdoRead(){
+  if(!S.connected||!S.elm.engine||Date.now()-CK.odoAt<30000)return;CK.odoAt=Date.now();
+  const r=await S.elm.send([0x22,0xDD,0x01],{physical:S.elm.engine,timeoutMs:500,priority:D.Priority.telemetry}).catch(()=>[]);
+  if(r.length&&r[0].data[0]===0x62&&r[0].data.length>=6){const d=r[0].data,v=(d[3]<<16)|(d[4]<<8)|d[5];if(v>0&&v<0xFFFFFF){CK.odo=v;ckOdoPaint();}}
+}
+function ckFrame(t){
+  const dt=Math.min(.1,(t-CK.last)/1000||0);CK.last=t;
+  const prev=CK.v;CK.v+=(CK.target-CK.v)*Math.min(1,dt*2.2);if(Math.abs(CK.v)<.05&&CK.target===0)CK.v=0;
+  CK.acc+=(((CK.v-prev)/(dt||1))-CK.acc)*Math.min(1,dt*5); // km/h per second, smoothed
+  const mps=CK.v/3.6,car=document.getElementById('ckBody');
+  if(car){
+    CK.wheel=(CK.wheel+Math.min(mps*150,1300)*dt)%360;CK.road=(CK.road+Math.min(mps*16,560)*dt)%40;CK.far=(CK.far+Math.min(mps*1.6,60)*dt)%400;
+    const pitch=Math.max(-1.8,Math.min(2.2,-CK.acc*.14)); // braking dips the nose, accelerating lifts it
+    const idle=(CK.v<.3&&(S.latest[0x0C]||0)>300)?Math.sin(t/42)*.22:0,bob=CK.v>1?Math.sin(t/160)*Math.min(.9,mps*.05):0;
+    car.setAttribute('transform','translate(0 '+(idle+bob).toFixed(2)+') rotate('+pitch.toFixed(2)+' 200 124)');
+    for(const w of document.querySelectorAll('.ck-wheel'))w.setAttribute('transform','rotate('+CK.wheel.toFixed(1)+')');
+    document.getElementById('ckRoad').setAttribute('transform','translate('+(-CK.road).toFixed(1)+' 0)');
+    document.getElementById('ckFar').setAttribute('transform','translate('+(-CK.far).toFixed(1)+' 0)');
+    document.getElementById('ckBrake').setAttribute('opacity',CK.acc<-1.2?1:(S.connected&&CK.v<.3?.55:.2));
+  }
+  const ck=document.getElementById('ckClock');if(ck){const n=new Date(),s=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');if(ck.textContent!==s)ck.textContent=s;}
+  requestAnimationFrame(ckFrame);
+}
+function ckWire(){
+  $('#cockpit').onclick=e=>{
+    const sm=e.target.closest('.ck-small'),bg=e.target.closest('.ck-big.tap');
+    if(sm){ // tap a small dial to change what it shows
+      const list=CK_CHOICES().map(g=>g.p),slot=+sm.dataset.slot,cur=CK.small[slot];let i=list.indexOf(cur);
+      for(let n=0;n<list.length;n++){i=(i+1)%list.length;if(!CK.small.includes(list[i])){CK.small[slot]=list[i];break;}}
+      ckSave();buildCockpit();
+    }else if(bg){S.imperial=!S.imperial;try{localStorage.setItem('rs.imp',S.imperial?'1':'');}catch(_){ }buildCockpit();} // tap the speedometer for mph / km/h
+  };
+  try{S.imperial=!!localStorage.getItem('rs.imp');}catch(e){}
+}
+
 /* ---- drive mode ---- */
 function driveLive(){ // keep the screen awake and fill it; both are best-effort
+  CK.odoAt=0;buildCockpit();ckSweep();
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{S.wake=l;}).catch(()=>{});}catch(e){}
 }
 async function driveReconnect(){
@@ -1899,7 +2038,7 @@ async function driveReconnect(){
   S.reconnecting=false;
 }
 async function driveStart(){
-  document.body.classList.add('drive');S.tab='dash';buildDash();
+  document.body.classList.add('drive');S.tab='dash';buildDash();ckWire();buildCockpit();requestAnimationFrame(ckFrame);
   $('#bDriveGo').onclick=()=>{try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}connect('ble');};
   // If this browser remembers the adapter from last time, connect without the chooser.
   try{
@@ -1968,7 +2107,7 @@ function buildTiles(){
   Object.keys(S.latest).forEach(p=>paint(p==='V'?'V':+p));
 }
 function paint(p){
-  const val=S.latest[p];if(val===undefined)return;paintDash(p);const [txt,u]=fmt(p,val);
+  const val=S.latest[p];if(val===undefined)return;paintDash(p);ckPaint(p);const [txt,u]=fmt(p,val);
   for(const t of $$('.tile[data-pid="'+p+'"]')){
     t.querySelector('.v').textContent=txt;t.querySelector('.u').textContent=u;
     const bar=t.querySelector('.bar i');
@@ -1992,7 +2131,8 @@ async function pollLoop(){
   if(S.polling)return;S.polling=true;const me=S.elm;S.prio=D.Priority.telemetry;
   while(S.polling&&S.connected&&S.elm===me){
     if(S.paused){await sleep(250);continue;}
-    const want=S.tab==='dash'?new Set(dashPids()):new Set([...S.selected,...OV.filter(p=>p==='V'||S.supported.has(p))]);
+    if(DRIVE)await ckOdoRead();
+    const want=DRIVE?new Set(ckPids()):S.tab==='dash'?new Set(dashPids()):new Set([...S.selected,...OV.filter(p=>p==='V'||S.supported.has(p))]);
     for(const p of want){if(!S.polling||S.paused||!S.connected)break;
       try{await readOne(p);S.fails=0;}catch(e){if(++S.fails>=6&&S.connected){S.polling=false;try{await S.link.close();}catch(_){}setConnected(false);flash('Lost contact with the vehicle: '+e.message+' Check the ignition and adapter, then connect again.');S.polling=false;driveReconnect();return;}}}
     const row={t:new Date().toISOString()};for(const p of want)if(S.latest[p]!==undefined)row[p]=S.latest[p];S.csv.push(row);if(S.csv.length>20000)S.csv.shift();
