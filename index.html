@@ -95,6 +95,10 @@ body.drive{background:radial-gradient(ellipse at 50% 30%,#141a18 0%,#090c0b 70%)
 .ck-row{grid-column:1/4;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ck-small{height:24vh;display:flex;justify-content:center;cursor:pointer}.ck-small svg{height:100%}
 .ck-big.tap{cursor:pointer}
+.ck-scene{position:relative;cursor:pointer}
+#ckMenu{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:#121716;border:1px solid #6f6247;border-radius:12px;padding:10px;min-width:230px;box-shadow:0 10px 40px #000}
+#ckMenu.on{display:block}
+#ckMenu button{display:block;width:100%;margin:5px 0;padding:11px 12px;font:14px Georgia,'Noto Serif',serif;letter-spacing:.5px;background:#1a201e;color:#ece6d8;border:1px solid #2c3431;border-radius:8px;opacity:1}
 .ckg text{font-family:Georgia,'Noto Serif',serif;text-anchor:middle;dominant-baseline:middle}
 .ckg .num{fill:#b9c0b8;font-size:11px}.ckg .ttl{fill:#c8a96a;font-size:8px;letter-spacing:2.5px}
 .ckg .val{fill:#f3eee2;font-size:26px}.ckg .unit{fill:#8d968f;font-size:8px;letter-spacing:1.5px}
@@ -1934,7 +1938,46 @@ function ckGauge(g,big){
     '<circle cx="100" cy="100" r="9" fill="url(#bz'+id+')"/><circle cx="100" cy="100" r="5.5" fill="#0b0d0c"/></svg>';
   return {h,ang};
 }
+/* The car picture can be replaced with one chosen on this device. It is kept only in this browser's storage. */
+function ckCarLoad(){try{const c=JSON.parse(localStorage.getItem('rs.car')||'null');if(c&&c.src&&c.box)return c;}catch(e){}return null;}
+function ckCarSave(){try{if(CK.car)localStorage.setItem('rs.car',JSON.stringify(CK.car));else localStorage.removeItem('rs.car');return true;}catch(e){return false;}}
+function ckCarGeom(){ // place the picture so its lowest opaque pixels sit on the road
+  const c=CK.car,bw=c.box[2]-c.box[0],bh=c.box[3]-c.box[1],k=Math.min(336/bw,128/bh);
+  return {k,ox:200-(c.box[0]+bw/2)*k,oy:150-c.box[3]*k};
+}
+function ckCarFile(file){
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const sc=Math.min(1,900/img.naturalWidth),w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const g=cv.getContext('2d');g.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    const d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+    for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    if(x1<=x0||y1<=y0){x0=0;y0=0;x1=w;y1=h;}
+    const bw=x1-x0,bh=y1-y0; // usual wheel positions for a side view facing right; adjustable afterwards
+    CK.car={src:cv.toDataURL('image/webp',.9),w,h,box:[x0,y0,x1,y1],wheels:[[x0+bw*.236,y0+bh*.79],[x0+bw*.838,y0+bh*.79]],r:bw*.081};
+    if(!CK.car.src.startsWith('data:image/webp'))CK.car.src=cv.toDataURL('image/png');
+    if(!ckCarSave())flash('The picture is shown now but is too large to remember for next time. Try a smaller one.');
+    buildCockpit();
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);flash('That file could not be opened as a picture.');};
+  img.src=url;
+}
+function ckPhotoScene(){
+  const c=CK.car,{k,ox,oy}=ckCarGeom(),tf='translate('+ox.toFixed(2)+' '+oy.toFixed(2)+') scale('+k.toFixed(4)+')';
+  const im='<image href="'+c.src+'" width="'+c.w+'" height="'+c.h+'"/>';
+  return '<svg viewBox="0 0 400 176"><defs><clipPath id="ckc"><rect x="0" y="0" width="400" height="176"/></clipPath>'+
+    c.wheels.map((w,i)=>'<clipPath id="ckwc'+i+'"><circle cx="'+w[0].toFixed(1)+'" cy="'+w[1].toFixed(1)+'" r="'+c.r.toFixed(1)+'"/></clipPath>').join('')+'</defs><g clip-path="url(#ckc)">'+
+    '<g id="ckFar" opacity=".5"><path d="M0 132Q60 96 120 124T240 118T400 132T520 124T640 118T800 132V150H0Z" fill="#151c19"/></g>'+
+    '<rect x="0" y="149" width="400" height="27" fill="#0c0f0e"/><line x1="0" y1="149.5" x2="400" y2="149.5" stroke="#2c3431"/>'+
+    '<g id="ckRoad">'+Array.from({length:13},(_,i)=>'<rect x="'+(i*40-40)+'" y="161" width="20" height="2.2" fill="#6f6247"/>').join('')+'</g>'+
+    '<ellipse cx="200" cy="151" rx="172" ry="5" fill="#000" opacity=".55"/>'+
+    '<g id="ckBody"><g id="ckPhoto" transform="'+tf+'">'+im+
+      c.wheels.map((w,i)=>'<g clip-path="url(#ckwc'+i+')"><g class="ck-wheel" data-c="'+w[0].toFixed(1)+' '+w[1].toFixed(1)+'">'+im+'</g></g>').join('')+
+      (CK.pick!=null?c.wheels.map(w=>'<circle cx="'+w[0].toFixed(1)+'" cy="'+w[1].toFixed(1)+'" r="'+c.r.toFixed(1)+'" fill="none" stroke="#c8a96a" stroke-width="'+(2/k).toFixed(1)+'" stroke-dasharray="'+(6/k).toFixed(1)+'"/>').join(''):'')+
+    '</g></g></g></svg>';
+}
 function ckScene(){ // an original, generic SUV; wheels, road and body are animated from road speed
+  if(CK.car)return ckPhotoScene();
   const wheel=x=>'<g transform="translate('+x+' 124)"><circle r="31" fill="#0b0e0d"/><circle r="25" fill="#111413" stroke="#2c3330" stroke-width="2"/><g class="ck-wheel"><circle r="16.5" fill="none" stroke="#b9bfc2" stroke-width="2.4"/>'+
     [0,72,144,216,288].map(a=>'<path d="M0 -3.4L15.5 -2L15.5 2L0 3.4Z" fill="#c9ced1" transform="rotate('+a+')"/>').join('')+'<circle r="4.6" fill="#8b9296"/></g></g>';
   return '<svg viewBox="0 0 400 176"><defs><linearGradient id="ckb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset=".5" stop-color="#b3bac0"/><stop offset="1" stop-color="#6d757c"/></linearGradient>'+
@@ -1956,7 +1999,9 @@ function buildCockpit(){
   const c=$('#cockpit');if(!c||!DRIVE)return;
   CK.small=CK.small||ckLoad();
   const big=p=>{const g=DASH.find(x=>x.p===p),r=ckGauge(g,true);return '<div class="ck-big'+(p===0x0D?' tap':'')+'" data-ck="'+p+'">'+r.h+'</div>';};
-  let h=big(0x0C)+'<div class="ck-center"><div class="ck-top"><span id="ckInfo">RoverScope</span><b id="ckClock"></b></div><div class="ck-scene">'+ckScene()+'</div>'+
+  if(CK.car===undefined)CK.car=ckCarLoad();
+  let h=big(0x0C)+'<div class="ck-center"><div class="ck-top"><span id="ckInfo">'+(CK.pick!=null?'Tap the centre of the '+(CK.pick?'front':'rear')+' wheel':'RoverScope')+'</span><b id="ckClock"></b></div><div class="ck-scene">'+ckScene()+
+    '<div id="ckMenu"><button data-m="pick">Use my own picture</button>'+(CK.car?'<button data-m="wheels">Set wheel positions</button><button data-m="reset">Back to the built-in car</button>':'')+'<button data-m="close">Close</button></div></div>'+
     '<div><div class="ck-odo" id="ckOdo"></div><div class="ck-fuel" id="ckFuel"><span>E</span><div class="bar"><i></i></div><span>F</span><b>–</b></div></div></div>'+big(0x0D)+'<div class="ck-row">';
   CK.small.forEach((p,i)=>{const g=DASH.find(x=>x.p===p)||DASH[2];h+='<div class="ck-small" data-ck="'+g.p+'" data-slot="'+i+'">'+ckGauge(g,false).h+'</div>';});
   c.innerHTML=h+'</div>';
@@ -1972,7 +2017,7 @@ function ckPaint(p){
   if(!DRIVE)return;const val=S.latest[p];if(val===undefined)return;
   if(p===0x0D)CK.target=val;
   if(p===0x2F){const f=$('#ckFuel');if(f){f.querySelector('.bar i').style.width=Math.max(0,Math.min(100,val))+'%';f.querySelector('b').textContent=Math.round(val)+'%';f.classList.toggle('low',val<15);}}
-  if(p===0x46){const [t,u]=conv(val,'°C');const e=$('#ckInfo');if(e)e.textContent='Outside '+Math.round(t)+' '+u;}
+  if(p===0x46&&CK.pick==null){const [t,u]=conv(val,'°C');const e=$('#ckInfo');if(e)e.textContent='Outside '+Math.round(t)+' '+u;}
   for(const d of document.querySelectorAll('#cockpit [data-ck="'+p+'"]')){const g=d._g;
     d.querySelector('.ndl').style.transform='rotate('+d._ang(g.k?val*g.k:val)+'deg)';
     d.querySelector('.val').textContent=g.k?Math.round(val):fmt(p,val)[0];}
@@ -1996,17 +2041,31 @@ function ckFrame(t){
     const pitch=Math.max(-1.8,Math.min(2.2,-CK.acc*.14)); // braking dips the nose, accelerating lifts it
     const idle=(CK.v<.3&&(S.latest[0x0C]||0)>300)?Math.sin(t/42)*.22:0,bob=CK.v>1?Math.sin(t/160)*Math.min(.9,mps*.05):0;
     car.setAttribute('transform','translate(0 '+(idle+bob).toFixed(2)+') rotate('+pitch.toFixed(2)+' 200 124)');
-    for(const w of document.querySelectorAll('.ck-wheel'))w.setAttribute('transform','rotate('+CK.wheel.toFixed(1)+')');
+    for(const w of document.querySelectorAll('.ck-wheel'))w.setAttribute('transform','rotate('+CK.wheel.toFixed(1)+(w.dataset.c?' '+w.dataset.c:'')+')');
     document.getElementById('ckRoad').setAttribute('transform','translate('+(-CK.road).toFixed(1)+' 0)');
     document.getElementById('ckFar').setAttribute('transform','translate('+(-CK.far).toFixed(1)+' 0)');
-    document.getElementById('ckBrake').setAttribute('opacity',CK.acc<-1.2?1:(S.connected&&CK.v<.3?.55:.2));
+    const br=document.getElementById('ckBrake');if(br)br.setAttribute('opacity',CK.acc<-1.2?1:(S.connected&&CK.v<.3?.55:.2));
   }
   const ck=document.getElementById('ckClock');if(ck){const n=new Date(),s=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');if(ck.textContent!==s)ck.textContent=s;}
   requestAnimationFrame(ckFrame);
 }
 function ckWire(){
   $('#cockpit').onclick=e=>{
-    const sm=e.target.closest('.ck-small'),bg=e.target.closest('.ck-big.tap');
+    const sm=e.target.closest('.ck-small'),bg=e.target.closest('.ck-big.tap'),mb=e.target.closest('#ckMenu button'),sc=e.target.closest('.ck-scene');
+    if(mb){
+      const m=mb.dataset.m;
+      if(m==='pick'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{if(f.files[0])ckCarFile(f.files[0]);};f.click();}
+      else if(m==='wheels'){CK.pick=0;buildCockpit();return;}
+      else if(m==='reset'){CK.car=null;ckCarSave();buildCockpit();return;}
+      $('#ckMenu').classList.remove('on');return;
+    }
+    if(sc&&CK.pick!=null&&CK.car){ // two taps: rear wheel centre, then front
+      const svg=sc.querySelector('svg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse()),{k,ox,oy}=ckCarGeom();
+      CK.car.wheels[CK.pick]=[(q.x-ox)/k,(q.y-oy)/k];
+      if(CK.pick===0)CK.pick=1;else{CK.pick=null;CK.car.r=Math.abs(CK.car.wheels[1][0]-CK.car.wheels[0][0])*.134;ckCarSave();}
+      buildCockpit();return;
+    }
+    if(sc){$('#ckMenu').classList.toggle('on');return;}
     if(sm){ // tap a small dial to change what it shows
       const list=CK_CHOICES().map(g=>g.p),slot=+sm.dataset.slot,cur=CK.small[slot];let i=list.indexOf(cur);
       for(let n=0;n<list.length;n++){i=(i+1)%list.length;if(!CK.small.includes(list[i])){CK.small[slot]=list[i];break;}}
