@@ -117,6 +117,36 @@ body.drive.day header button{background:#fbf7ec;color:#262b29;border-color:#a79f
 .ck-small{height:24vh;display:flex;justify-content:center;cursor:pointer}.ck-small svg{height:100%}
 .ck-big.tap{cursor:pointer}
 .ck-scene{position:relative;cursor:pointer}
+
+/* digital cluster */
+body.drive.dg,body.drive.dg.day{background:#000;--dg-hi:#cdd3d9;--dg-dim:#5c656e;--dg-acc:#d9a04a}
+body.drive.dg.day{--dg-hi:#fff;--dg-dim:#7c8690;--dg-acc:#f0b458}
+body.drive.dg main::before,body.drive.dg #wx{display:none}
+body.drive.dg main section#cockpit{grid-template-columns:1fr .74fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:0 4px;font-family:Roboto,'Helvetica Neue',Arial,sans-serif;color:var(--dg-hi)}
+.dg-top{grid-column:1/4;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding:0 150px 2px;cursor:pointer;font-size:13px;letter-spacing:1.5px;color:var(--dg-dim);text-transform:uppercase}
+.dg-top #ckInfo{text-align:left}.dg-top .ck-mode{text-align:right;font-family:inherit;font-size:10px;color:var(--dg-dim)}
+.dg-clk{text-align:center}.dg-clk span{display:block;font-size:13px;letter-spacing:4px;color:var(--dg-acc)}.dg-clk b{display:block;font-weight:300;font-size:50px;line-height:1;color:var(--dg-hi);letter-spacing:1px}
+.dgd text{text-anchor:middle;dominant-baseline:middle;font-family:Roboto,'Helvetica Neue',Arial,sans-serif}
+.dg-num{font-size:19px;fill:var(--dg-hi);font-weight:300}.dg-big{font-size:74px;font-weight:300;fill:#fff}.dg-unit{font-size:14px;fill:var(--dg-dim);letter-spacing:1px}.dg-lab{font-size:12px;fill:var(--dg-dim);letter-spacing:1px}
+.dg-mid{position:relative;display:flex;flex-direction:column;justify-content:center;cursor:pointer;min-height:0;border-left:1px solid #1a1f24;border-right:1px solid #1a1f24;margin:26px 0;padding:0 6px}
+.dg-mid.map{margin:4px 0;padding:0;border:0}
+.dg-map{position:absolute;inset:0;overflow:hidden;perspective:520px;perspective-origin:50% 70%;background:#06080a;border-radius:14px}
+#mapPlane{position:absolute;left:50%;top:70%;width:0;height:0;transform:rotateX(52deg);transition:transform 1s linear;will-change:transform}
+#mapTiles{position:absolute;left:0;top:0;width:1280px;height:1280px;transition:transform 1s linear;will-change:transform;filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.45)}
+#mapTiles img{position:absolute;width:256px;height:256px;border:0;max-width:none}
+.dg-map>i{position:absolute;inset:0;background:linear-gradient(#000 0,rgba(0,0,0,0) 34%),linear-gradient(90deg,#000 0,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 86%,#000 100%);pointer-events:none}
+.dg-me{position:absolute;left:50%;top:70%;width:34px;height:34px;margin:-17px 0 0 -17px;fill:var(--dg-acc);stroke:#fff;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 2px 5px #000)}
+#mapMsg{position:absolute;left:8%;right:8%;top:40%;margin:0;text-align:center;font-size:14px;color:var(--dg-dim);letter-spacing:.5px}
+.dg-map small{position:absolute;right:8px;bottom:4px;font-size:9px;color:#8a949e;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:3px}
+.dg-mid h3{margin:0 0 10px;text-align:center;font-weight:400;font-size:15px;letter-spacing:2px;color:var(--dg-hi);text-transform:none}
+.dg-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #1a1f24}
+.dg-tile{display:flex;flex-direction:column;align-items:center;padding:14px 2px 12px;border-bottom:1px solid #1a1f24}.dg-tile:nth-child(odd){border-right:1px solid #1a1f24}
+.dg-tile svg{width:26px;height:26px;fill:none;stroke:var(--dg-acc);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.dg-tile b{font-weight:300;font-size:32px;line-height:1.15;color:#fff}.dg-tile span{font-size:12px;color:var(--dg-dim);letter-spacing:.5px}
+.dg-bot{grid-column:1/4;display:grid;grid-template-columns:1fr auto 1fr;padding:0 15% 2px;font-size:14px;letter-spacing:1px;color:var(--dg-dim)}.dg-bot b{color:var(--dg-hi);font-weight:400}
+.dg-bot span:last-child{text-align:right}#dgState{color:var(--dg-acc);font-size:12px;letter-spacing:4px}
+body.drive.dg #ckWelcome{font-family:Roboto,'Helvetica Neue',Arial,sans-serif;font-weight:300}body.drive.dg #ckWelcome small{color:var(--dg-acc)}
+body.drive.dg .pill{background:#0b0e11;color:#8a949e;border-color:#2a3138}body.drive.dg header button{background:#0b0e11;color:#cdd3d9;border-color:#2a3138}
 #ckMenu{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:#121716;border:1px solid #6f6247;border-radius:12px;padding:10px;min-width:230px;box-shadow:0 10px 40px #000}
 #ckMenu.on{display:block}
 #ckMenu button{display:block;width:100%;margin:5px 0;padding:11px 12px;font:14px Georgia,'Noto Serif',serif;letter-spacing:.5px;background:#1a201e;color:#ece6d8;border:1px solid #2c3431;border-radius:8px;opacity:1}
@@ -1997,6 +2027,112 @@ function themeApply(){
 }
 function themeCycle(){const m=themeMode(),next=m==='auto'?'day':m==='day'?'night':'auto';try{localStorage.setItem('rs.theme',next);}catch(e){}themeApply();}
 
+/* ---- digital cluster: an original twin-dial layout with a trip panel ---- */
+function ckStyle(){try{return localStorage.getItem('rs.style')||'digital';}catch(e){return 'digital';}}
+const TRIP=(()=>{try{const t=JSON.parse(localStorage.getItem('rs.trip')||'null');if(t&&t.km>=0)return t;}catch(e){}return {km:0,sec:0,l:0,fkm:0};})();
+const TR={at:0,saved:0};
+function tripSave(){try{localStorage.setItem('rs.trip',JSON.stringify(TRIP));}catch(e){}}
+function tripReset(){TRIP.km=0;TRIP.sec=0;TRIP.l=0;TRIP.fkm=0;tripSave();dgTrip();}
+/* Fuel flow in L/h: the engine's own figure when it reports one, otherwise worked out from air flow assuming petrol. */
+function dgFuelRate(){const f=S.latest[0x5E];if(f!==undefined)return f;const m=S.latest[0x10];return m===undefined?null:m*3600/(14.7*745);}
+function tripSample(v){
+  const now=performance.now(),dt=(now-TR.at)/1000;TR.at=now;if(!(dt>0&&dt<5))return;
+  const km=v*dt/3600,r=dgFuelRate();TRIP.km+=km;TRIP.sec+=dt;if(r!=null){TRIP.l+=r*dt/3600;TRIP.fkm+=km;}
+  if(now-TR.saved>15000){TR.saved=now;tripSave();}
+  dgTrip();
+}
+function dgTrip(){
+  const set=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t;};
+  const [d,du]=conv(TRIP.km,'km'),avg=TRIP.sec>20?TRIP.km/(TRIP.sec/3600):null;
+  set('dgDist',d.toFixed(1));set('dgDistU',du);set('dgTripB',d.toFixed(1)+' '+du);
+  if(avg==null){set('dgAvg','–');}else{const [a,au]=conv(avg,'km/h');set('dgAvg',String(Math.round(a)));set('dgAvgU',au);}
+  set('dgCons',TRIP.fkm>.5?(TRIP.l/TRIP.fkm*100).toFixed(1):'–');
+  set('dgConsU',S.latest[0x5E]===undefined&&S.latest[0x10]!==undefined?'l/100km est.':'l/100km');
+  const m=Math.floor(TRIP.sec/60);set('dgTime',Math.floor(m/60)+':'+String(m%60).padStart(2,'0'));
+}
+const DG_A0=135,DG_SW=270;
+function dgDial(kind){
+  const C=160,pt=(a,r)=>[(C+r*Math.cos(a*Math.PI/180)).toFixed(1),(C+r*Math.sin(a*Math.PI/180)).toFixed(1)];
+  const arc=(a,b,r,ccw)=>{const [x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return 'M'+x1+' '+y1+'A'+r+' '+r+' 0 '+(Math.abs(b-a)>180?1:0)+' '+(ccw?0:1)+' '+x2+' '+y2;};
+  const spd=kind==='spd',max=spd?(S.imperial?160:260):7,step=spd?20:1,sub=spd?2:5,n=max/step;
+  let h='<svg class="dgd" viewBox="0 0 320 320"><defs><radialGradient id="dgf'+kind+'" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#1b2026"/><stop offset="1" stop-color="#050607"/></radialGradient>'+
+    '<filter id="dgg'+kind+'" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>'+
+    '<circle cx="160" cy="160" r="157" fill="#07090b" stroke="#1d2329" stroke-width="1.5"/>'+
+    '<path d="'+arc(DG_A0,DG_A0+DG_SW,151)+'" fill="none" stroke="#20262d" stroke-width="5"/>';
+  if(!spd)h+='<path d="'+arc(DG_A0+DG_SW*6.2/7,DG_A0+DG_SW,151)+'" fill="none" stroke="#d8452f" stroke-width="5"/>';
+  h+='<path class="dg-arc" pathLength="270" d="'+arc(DG_A0,DG_A0+DG_SW,151)+'" fill="none" style="stroke:var(--dg-acc)" stroke-width="5" stroke-dasharray="0 400"/>';
+  for(let i=0;i<=n*sub;i++){const a=DG_A0+DG_SW*i/(n*sub),major=i%sub===0,[x1,y1]=pt(a,major?130:138),[x2,y2]=pt(a,145);
+    h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="stroke:var(--dg-'+(major?'hi':'dim')+')" stroke-width="'+(major?2:1)+'"/>';
+    if(major){const [tx,ty]=pt(a,spd?111:108);h+='<text class="dg-num" x="'+tx+'" y="'+ty+'"'+(spd?'':' style="font-size:24px"')+'>'+(i/sub*step)+'</text>';}}
+  h+='<g class="dg-ndl"><line x1="250" y1="160" x2="309" y2="160" style="stroke:var(--dg-acc)" stroke-width="7" filter="url(#dgg'+kind+')" opacity=".8"/><line x1="250" y1="160" x2="309" y2="160" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>'+
+    '<circle cx="160" cy="160" r="86" fill="url(#dgf'+kind+')" stroke="#2a3138" stroke-width="1.5"/>';
+  // the small gauge tucked into the gap at the bottom: fuel on the left dial, coolant on the right
+  h+='<path d="'+arc(118,62,151,true)+'" fill="none" stroke="#20262d" stroke-width="6" stroke-linecap="round"/><path class="dg-mini" pathLength="56" d="'+arc(118,62,151,true)+'" fill="none" style="stroke:var(--dg-hi)" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 100"/>';
+  const [lx,ly]=pt(123,133),[rx,ry]=pt(57,133);
+  h+='<text class="dg-lab" x="'+lx+'" y="'+ly+'">'+(spd?'E':'C')+'</text><text class="dg-lab" x="'+rx+'" y="'+ry+'">'+(spd?'F':'H')+'</text><text class="dg-lab dg-miniv" x="160" y="298">'+(spd?'FUEL':'COOLANT')+'</text>';
+  h+=spd?'<text class="dg-big" x="160" y="158">0</text><text class="dg-unit" x="160" y="206">'+(S.imperial?'mph':'km/h')+'</text>'
+        :'<text class="dg-unit" x="160" y="112">rpm × 1000</text><text class="dg-big" x="160" y="160" style="font-size:54px">0</text><text class="dg-unit" x="160" y="204">rpm</text>';
+  return h+'</svg>';
+}
+function buildDigital(c){
+  const map=ckMid()==='map';
+  const ic={cons:'<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3 20h13M7 7h5v4H7zM14 10l3 2v5a1.5 1.5 0 0 0 3 0V9l-2-2"/>',dist:'<path d="M6 21V4M6 5h9l-2 3 2 3H6M18 21v-6"/><circle cx="18" cy="13" r="2"/>',
+    time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',avg:'<path d="M4 17a8 8 0 1 1 16 0M12 17l4-6"/><circle cx="12" cy="17" r="1.2"/>'};
+  const tile=(k,id,unit,uid)=>'<div class="dg-tile"><svg viewBox="0 0 24 24">'+ic[k]+'</svg><b id="'+id+'">–</b><span'+(uid?' id="'+uid+'"':'')+'>'+unit+'</span></div>';
+  c.innerHTML='<div class="dg-top"><span id="ckInfo">&nbsp;</span><div class="dg-clk"><span id="ckDay"></span><b id="ckClock"></b></div><span class="ck-mode" id="ckMode"></span></div>'+
+    '<div class="ck-big tap dg-dial" data-dg="spd">'+dgDial('spd')+'</div>'+
+    (map?'<div class="dg-mid map"><div class="dg-map"><div id="mapPlane"><div id="mapTiles"></div></div><i></i><svg class="dg-me" viewBox="0 0 40 40"><path d="M20 4L33 34L20 27L7 34Z"/></svg><p id="mapMsg"></p><small>© OpenStreetMap</small></div>'
+      :'<div class="dg-mid"><h3>Trip summary</h3><div class="dg-grid">'+tile('cons','dgCons','l/100km','dgConsU')+tile('dist','dgDist','km','dgDistU')+tile('time','dgTime','h:min')+tile('avg','dgAvg','km/h','dgAvgU')+'</div>')+
+    '<div id="ckMenu"><button data-m="'+(map?'midtrip':'midmap')+'">'+(map?'Show trip summary':'Show map')+'</button><button data-m="trip">Reset trip</button><button data-m="classic">Classic leather dashboard</button><button data-m="close">Close</button></div></div>'+
+    '<div class="ck-big dg-dial" data-dg="rpm">'+dgDial('rpm')+'</div>'+
+    '<div class="dg-bot"><span>TRIP <b id="dgTripB">–</b></span><span id="dgState"></span><span><b id="ckOdo">–</b></span></div>';
+  CK.dg={};for(const k of ['spd','rpm']){const d=c.querySelector('[data-dg="'+k+'"]');CK.dg[k]={ndl:d.querySelector('.dg-ndl'),arc:d.querySelector('.dg-arc'),big:d.querySelector('.dg-big'),mini:d.querySelector('.dg-mini'),lab:d.querySelector('.dg-miniv'),f:-1,txt:''};}
+  dgTrip();if(map){MAP.key='';mapStart();mapPaint();}
+}
+function dgSet(k,frac,txt){
+  const g=CK.dg&&CK.dg[k];if(!g)return;frac=Math.max(0,Math.min(1,frac));
+  if(Math.abs(frac-g.f)>.0008){g.f=frac;const deg=DG_SW*frac;g.ndl.setAttribute('transform','rotate('+(DG_A0+deg).toFixed(2)+' 160 160)');g.arc.setAttribute('stroke-dasharray',deg.toFixed(1)+' 400');}
+  if(txt!==g.txt){g.txt=txt;g.big.textContent=txt;}
+}
+function dgMini(k,frac,warn,label){const g=CK.dg&&CK.dg[k];if(!g)return;g.mini.setAttribute('stroke-dasharray',(56*Math.max(0,Math.min(1,frac))).toFixed(1)+' 100');g.mini.style.stroke=warn?'#e0553a':'var(--dg-hi)';g.lab.textContent=label;}
+function dgFrame(t,dt){
+  CK.r=(CK.r||0)+((CK.rt||0)-(CK.r||0))*Math.min(1,dt*7);
+  const [sv]=conv(CK.v,'km/h'),smax=S.imperial?160:260;let fs=sv/smax,fr=CK.r/7000;
+  if(CK.sweep){const u=(t-CK.sweep)/1900;if(u>=1)CK.sweep=0;else{const s=u<.5?u*2:(1-u)*2,e=s*s*(3-2*s);fs=Math.max(fs,e);fr=Math.max(fr,e);}}
+  dgSet('spd',fs,String(Math.round(sv)));dgSet('rpm',fr,String(Math.round(CK.r/10)*10));
+  const st=document.getElementById('dgState');if(st){const s=!S.connected?'':CK.v>1?'DRIVING':(S.latest[0x0C]||0)>300?'IDLING':'ENGINE OFF';if(st.textContent!==s)st.textContent=s;}
+}
+
+/* ---- centre map: follows the device's own GPS, heading up; tiles from OpenStreetMap (needs internet) ---- */
+const MAP={z:16,lat:null,lon:null,hd:0,rot:0,watch:null,err:'',key:''};
+function ckMid(){try{return localStorage.getItem('rs.mid')||'map';}catch(e){return 'map';}}
+function mapStart(){
+  if(MAP.watch!=null)return;
+  if(!navigator.geolocation){MAP.err='This browser has no location service.';mapPaint();return;}
+  MAP.watch=navigator.geolocation.watchPosition(p=>{
+    const c=p.coords,rad=Math.PI/180;let hd=null;
+    if(c.heading!=null&&!isNaN(c.heading)&&(c.speed||0)>1)hd=c.heading;
+    else if(MAP.lat!=null){const dy=(c.latitude-MAP.lat)*111320,dx=(c.longitude-MAP.lon)*111320*Math.cos(c.latitude*rad);if(Math.hypot(dx,dy)>8)hd=(Math.atan2(dx,dy)/rad+360)%360;}
+    if(hd!=null){MAP.rot+=((hd-MAP.hd+540)%360)-180;MAP.hd=hd;} // turn the short way round
+    MAP.lat=c.latitude;MAP.lon=c.longitude;MAP.err='';mapPaint();
+  },e=>{MAP.err=e.code===1?'Location permission was refused for this page.':'No GPS position yet.';mapPaint();},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});
+}
+function mapPaint(){
+  const tiles=document.getElementById('mapTiles'),msg=document.getElementById('mapMsg');if(!tiles)return;
+  if(MAP.lat==null){msg.textContent=MAP.err||'Waiting for GPS…';return;}
+  msg.textContent='';
+  const n=256*Math.pow(2,MAP.z),rad=Math.PI/180,x=(MAP.lon+180)/360*n,y=(1-Math.log(Math.tan(MAP.lat*rad)+1/Math.cos(MAP.lat*rad))/Math.PI)/2*n;
+  const tx=Math.floor(x/256),ty=Math.floor(y/256),key=MAP.z+'/'+tx+'/'+ty,max=Math.pow(2,MAP.z);
+  if(key!==MAP.key||!tiles.firstChild){ // moved onto another tile: lay out the 5 x 5 block around it, without animating the jump
+    MAP.key=key;let h='';
+    for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const yy=ty+j;if(yy<0||yy>=max)continue;
+      h+='<img alt="" draggable="false" style="left:'+((i+2)*256)+'px;top:'+((j+2)*256)+'px" src="https://tile.openstreetmap.org/'+MAP.z+'/'+(((tx+i)%max+max)%max)+'/'+yy+'.png">';}
+    tiles.style.transition='none';tiles.innerHTML=h;MAP.ox=(tx-2)*256;MAP.oy=(ty-2)*256;
+    tiles.style.transform='translate('+(-(x-MAP.ox)).toFixed(1)+'px,'+(-(y-MAP.oy)).toFixed(1)+'px)';void tiles.offsetWidth;tiles.style.transition='';
+  }else tiles.style.transform='translate('+(-(x-MAP.ox)).toFixed(1)+'px,'+(-(y-MAP.oy)).toFixed(1)+'px)';
+  document.getElementById('mapPlane').style.transform='rotateX(52deg) rotate('+(-MAP.rot).toFixed(1)+'deg)';
+}
+
 /* ---- owner name ---- */
 const OWNER=(()=>{try{const q=(location.search.match(/[?&]name=([^&]+)/)||[])[1];if(q){localStorage.setItem('rs.name',decodeURIComponent(q));}return localStorage.getItem('rs.name')||'Raffat';}catch(e){return 'Raffat';}})();
 
@@ -2059,7 +2195,7 @@ const CK={v:0,target:0,acc:0,wheel:0,road:0,far:0,last:0,odo:null,odoAt:0,small:
 const CK_CHOICES=()=>DASH.filter(g=>!g.big&&(g.p==='V'||S.supported.has(g.p)||!S.connected));
 function ckLoad(){try{const a=JSON.parse(localStorage.getItem('rs.small')||'null');if(Array.isArray(a)&&a.length===4)return a;}catch(e){}return [0x05,'V',0x04,0x11];}
 function ckSave(){try{localStorage.setItem('rs.small',JSON.stringify(CK.small));}catch(e){}}
-const ckPids=()=>[...new Set([0x0C,0x0D,0x2F,0x46,...CK.small])].filter(p=>p==='V'||S.supported.has(p));
+const ckPids=()=>[...new Set([0x0C,0x0D,0x2F,0x46,...(ckStyle()==='digital'?[0x05,0x5E,0x10]:CK.small||[])])].filter(p=>p==='V'||S.supported.has(p));
 function ckGauge(g,big){
   const pt=(a,r)=>[(100+r*Math.cos(a*Math.PI/180)).toFixed(1),(100+r*Math.sin(a*Math.PI/180)).toFixed(1)];
   const ang=v=>135+270*Math.max(0,Math.min(1,(v-g.min)/(g.max-g.min)));
@@ -2140,10 +2276,12 @@ function ckScene(){ // an original, generic SUV; wheels, road and body are anima
 function buildCockpit(){
   const c=$('#cockpit');if(!c||!DRIVE)return;
   CK.small=CK.small||ckLoad();
+  const dg=ckStyle()==='digital';document.body.classList.toggle('dg',dg);
+  if(dg){buildDigital(c);ckOdoPaint();themeApply();ckDayPaint();ckInfoPaint();c.querySelector('#ckClock').textContent='';Object.keys(S.latest).forEach(k=>ckPaint(k==='V'?'V':+k));return;}
   const big=p=>{const g=DASH.find(x=>x.p===p),r=ckGauge(g,true);return '<div class="ck-big'+(p===0x0D?' tap':'')+'" data-ck="'+p+'">'+r.h+'</div>';};
   if(CK.car===undefined)CK.car=ckCarLoad();
   let h=big(0x0C)+'<div class="ck-center"><div class="ck-top"><span id="ckDay"></span><b id="ckClock"></b><span id="ckInfo">'+(CK.pick!=null?'Tap the centre of the '+(CK.pick?'front':'rear')+' wheel':'&nbsp;')+'</span><span class="ck-mode" id="ckMode"></span></div><div class="ck-scene">'+ckScene()+
-    '<div id="ckMenu"><button data-m="pick">Use my own picture</button>'+(CK.car?'<button data-m="wheels">Set wheel positions</button><button data-m="reset">Back to the built-in car</button>':'')+'<button data-m="close">Close</button></div></div>'+
+    '<div id="ckMenu"><button data-m="pick">Use my own picture</button>'+(CK.car?'<button data-m="wheels">Set wheel positions</button><button data-m="reset">Back to the built-in car</button>':'')+'<button data-m="digital">Digital dashboard</button><button data-m="close">Close</button></div></div>'+
     '<div><div class="ck-odo" id="ckOdo"></div><div class="ck-fuel" id="ckFuel"><span>E</span><div class="bar"><i></i></div><span>F</span><b>–</b></div></div></div>'+big(0x0D)+'<div class="ck-row">';
   CK.small.forEach((p,i)=>{const g=DASH.find(x=>x.p===p)||DASH[2];h+='<div class="ck-small" data-ck="'+g.p+'" data-slot="'+i+'">'+ckGauge(g,false).h+'</div>';});
   c.innerHTML=h+'</div>';
@@ -2152,12 +2290,16 @@ function buildCockpit(){
 }
 function ckOdoPaint(){
   const o=$('#ckOdo');if(!o)return;
+  if(ckStyle()==='digital'){if(CK.odo==null){o.textContent='–';return;}const [v,u]=conv(CK.odo,'km');o.textContent=Math.round(v).toLocaleString('en-US')+' '+u;return;}
   if(CK.odo==null){o.innerHTML='<span style="margin:0">ODOMETER —</span>';return;}
   const [v,u]=conv(CK.odo,'km');o.innerHTML=String(Math.round(v)).padStart(6,'0').split('').map(d=>'<i>'+d+'</i>').join('')+'<span>'+u.toUpperCase()+'</span>';
 }
 function ckPaint(p){
   if(!DRIVE)return;const val=S.latest[p];if(val===undefined)return;
-  if(p===0x0D)CK.target=val;
+  if(p===0x0D){CK.target=val;tripSample(val);}
+  if(p===0x0C)CK.rt=val;
+  if(p===0x2F)dgMini('spd',val/100,val<12,'FUEL '+Math.round(val)+'%');
+  if(p===0x05){const [cv,cu]=conv(val,'°C');dgMini('rpm',(val-50)/70,val>=112,Math.round(cv)+' '+cu);}
   if(p===0x2F){const f=$('#ckFuel');if(f){f.querySelector('.bar i').style.width=Math.max(0,Math.min(100,val))+'%';f.querySelector('b').textContent=Math.round(val)+'%';f.classList.toggle('low',val<15);}}
   if(p===0x46)ckInfoPaint();
   for(const d of document.querySelectorAll('#cockpit [data-ck="'+p+'"]')){const g=d._g;
@@ -2177,6 +2319,7 @@ function ckWelcome(){
   e.classList.remove('show');void e.offsetWidth;e.classList.add('show');
 }
 function ckSweep(){ // needles swing to full scale and back when the car connects
+  if(ckStyle()==='digital'){CK.sweep=performance.now();return;}
   const gs=[...document.querySelectorAll('#cockpit .ckg')];gs.forEach(g=>{g.classList.add('sweep');g.querySelector('.ndl').style.transform='rotate(405deg)';});
   setTimeout(()=>{gs.forEach(g=>{g.querySelector('.ndl').style.transform='rotate(135deg)';});setTimeout(()=>{gs.forEach(g=>g.classList.remove('sweep'));Object.keys(S.latest).forEach(k=>ckPaint(k==='V'?'V':+k));},950);},950);
 }
@@ -2201,7 +2344,7 @@ function ckFrame(t){
     const br=document.getElementById('ckBrake');if(br)br.setAttribute('opacity',CK.acc<-1.2?1:(S.connected&&CK.v<.3?.55:.2));
   }
   const ck=document.getElementById('ckClock');if(ck){const n=new Date(),s=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');if(ck.textContent!==s){ck.textContent=s;themeApply();ckDayPaint();ckInfoPaint();wxRefresh();}}
-  wxDraw(t);
+  if(CK.dg&&document.body.classList.contains('dg'))dgFrame(t,dt);else wxDraw(t);
   requestAnimationFrame(ckFrame);
 }
 function ckWire(){
@@ -2212,6 +2355,9 @@ function ckWire(){
       if(m==='pick'){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{if(f.files[0])ckCarFile(f.files[0]);};f.click();}
       else if(m==='wheels'){CK.pick=0;buildCockpit();return;}
       else if(m==='reset'){CK.car=null;ckCarSave();buildCockpit();return;}
+      else if(m==='trip'){tripReset();}
+      else if(m==='midtrip'||m==='midmap'){try{localStorage.setItem('rs.mid',m==='midmap'?'map':'trip');}catch(_){ }buildCockpit();return;}
+      else if(m==='classic'||m==='digital'){try{localStorage.setItem('rs.style',m);}catch(_){ }S.selKey='';buildCockpit();return;}
       $('#ckMenu').classList.remove('on');return;
     }
     if(sc&&CK.pick!=null&&CK.car){ // two taps: rear wheel centre, then front
@@ -2220,8 +2366,8 @@ function ckWire(){
       if(CK.pick===0)CK.pick=1;else{CK.pick=null;CK.car.r=Math.abs(CK.car.wheels[1][0]-CK.car.wheels[0][0])*.134;ckCarSave();}
       buildCockpit();return;
     }
-    if(sc){$('#ckMenu').classList.toggle('on');return;}
-    if(e.target.closest('.ck-top')){themeCycle();return;} // tap the clock: auto / day / night
+    if(sc||e.target.closest('.dg-mid')){$('#ckMenu').classList.toggle('on');return;}
+    if(e.target.closest('.ck-top,.dg-top')){themeCycle();return;} // tap the clock: auto / day / night
     if(sm){ // tap a small dial to change what it shows
       const list=CK_CHOICES().map(g=>g.p),slot=+sm.dataset.slot,cur=CK.small[slot];let i=list.indexOf(cur);
       for(let n=0;n<list.length;n++){i=(i+1)%list.length;if(!CK.small.includes(list[i])){CK.small[slot]=list[i];break;}}

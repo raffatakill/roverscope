@@ -1,6 +1,6 @@
 // Keeps a copy of the dashboard on the device so it opens with no internet connection.
 // Cached copy first for speed; a fresh copy is fetched in the background when online and used next time.
-const CACHE = 'roverscope-5a600c90d22d';
+const CACHE = 'roverscope-f49d2cc91387';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(
