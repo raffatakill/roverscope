@@ -1415,6 +1415,28 @@ var Diag = (() => {
         if (!this.wantClosed) this.closed();
       });
     }
+    /** Browser-assigned id of the device (stable per site once permissions persist). Not the MAC address. */
+    get deviceId() {
+      return this.dev?.id || "";
+    }
+    async waitForAdvert(ms) {
+      const dev = this.dev, ac = new AbortController();
+      try {
+        await new Promise((res) => {
+          const t = setTimeout(res, ms);
+          dev.addEventListener("advertisementreceived", () => {
+            clearTimeout(t);
+            res();
+          }, { once: true });
+          dev.watchAdvertisements({ signal: ac.signal }).catch(() => {
+            clearTimeout(t);
+            res();
+          });
+        });
+      } finally {
+        ac.abort();
+      }
+    }
     async open() {
       const bt = globalThis.navigator?.bluetooth;
       if (!bt) throw new DiagError("capability", "This browser has no Web Bluetooth. Use Chrome or Edge.");
@@ -1433,7 +1455,8 @@ var Diag = (() => {
           break;
         } catch (e) {
           if (attempt >= 3) throw e;
-          await sleep(700);
+          if (attempt === 0 && typeof this.dev.watchAdvertisements === "function") await this.waitForAdvert(6e3);
+          else await sleep(700);
         }
       }
       let rx = null, tx = null;
@@ -1930,7 +1953,7 @@ async function connect(kind,known){
       // open() = reset the adapter, then find the vehicle's CAN variant; the link re-runs this if it has to recover.
       const inner={get caps(){return elm.caps;},open:async()=>{flash('Connecting to the adapter…');await elm.open();flash('Adapter found ('+elm.version+'). Looking for the vehicle — this can take a few seconds…');proto=await detectProtocol(elm);},
         close:()=>elm.close(),reset:()=>elm.reset(),request:r=>elm.request(r)};
-      link=new D.ManagedLink(inner);await link.open();
+      link=new D.ManagedLink(inner);await link.open();try{if(kind==='ble'&&io.deviceId)localStorage.setItem('rs.dev',io.deviceId);}catch(e){}
       sess=new ObdSession(link,{ext:proto==='7'||proto==='9',name:io.name,adapter:elm.version,protoName:PROTO[proto],elm,log:logTerm,
         voltage:async()=>{const m=((await elm.driver.command('ATRV'))[0]||'').match(/([\d.]+)/);return m?parseFloat(m[1]):null;}});
     }
@@ -2236,7 +2259,7 @@ async function driveStart(){
   // If this browser remembers the adapter from last time, connect without the chooser.
   try{
     if(navigator.bluetooth&&navigator.bluetooth.getDevices){const d=await navigator.bluetooth.getDevices();
-      if(d.length){$('#driveSub').textContent='Connecting to '+(d[0].name||'the adapter')+'…';await connect('ble',d[0]);if(!S.connected)$('#driveSub').textContent='Ignition on, then tap. Pick the OBD adapter if Chrome asks.';}}
+      if(d.length){let want='';try{want=localStorage.getItem('rs.dev')||'';}catch(e){}const dev=d.find(x=>x.id===want)||d[0];$('#driveSub').textContent='Connecting to '+(dev.name||'your adapter')+'…';await connect('ble',dev);if(!S.connected)$('#driveSub').textContent='Ignition on, then tap. Pick the OBD adapter if Chrome asks.';}}
   }catch(e){}
 }
 
