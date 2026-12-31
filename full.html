@@ -2210,11 +2210,15 @@ function gmKeyDialog(){
   if((S.latest[0x0D]||0)>5){flash('Stop the car before changing the map key.');setTimeout(()=>flash(''),4000);return;}
   let d=document.getElementById('navDlg');if(d)d.remove();
   d=el('div');d.id='navDlg';
-  d.innerHTML='<div class="nd-row"><input id="gkIn" type="password" placeholder="Google Maps key" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="navS">Save</button><button id="navX">Cancel</button></div>'+
+  d.innerHTML='<div class="nd-row"><input id="gkIn" type="password" placeholder="Google Maps key" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="gkShow">Show</button><button id="navS">Save</button><button id="navX">Cancel</button></div><p id="gkChk">A Google key is 39 characters and starts with AIza.</p>'+
     '<p>'+(gmKey()?'A key is saved on this device.':'No key saved. The built-in map is in use.')+(GM.err?' '+esc(GM.err):'')+' The key stays in this browser only.</p><div id="navList">'+(gmKey()?'<button id="gkDel">Remove the saved key</button>':'')+'</div>';
   document.body.appendChild(d);
   const done=()=>{d.remove();GM.ok=false;GM.err='';GM.map=null;GM.retry=0;location.reload();}; // reload so Google's script starts clean with the new key
-  d.querySelector('#navS').onclick=()=>{const v=d.querySelector('#gkIn').value.trim();if(!v)return;try{localStorage.setItem('rs.gkey',v);}catch(e){}done();};
+  const inp=d.querySelector('#gkIn'),chk=d.querySelector('#gkChk'),val=()=>inp.value.replace(/\s+/g,'');
+  const check=()=>{const v=val(),ok=v.length===39&&v.startsWith('AIza');chk.textContent=!v?'A Google key is 39 characters and starts with AIza.':ok?'Looks right: 39 characters, starts with AIza.':v.length+' of 39 characters'+(v.startsWith('AIza'.slice(0,Math.min(4,v.length)))?'':' · should start with AIza (capital A, capital I, small z, small a)')+'.';chk.style.color=!v?'':ok?'#5fd08a':'#f0b458';return ok;};
+  inp.oninput=check;
+  d.querySelector('#gkShow').onclick=e=>{const on=inp.type==='password';inp.type=on?'text':'password';e.target.textContent=on?'Hide':'Show';};
+  d.querySelector('#navS').onclick=()=>{const v=val();if(!v)return;if(!check()&&!d.dataset.sure){d.dataset.sure='1';chk.textContent+=' Tap Save again to save it anyway.';return;}try{localStorage.setItem('rs.gkey',v);}catch(e){}done();};
   d.querySelector('#navX').onclick=()=>d.remove();
   const del=d.querySelector('#gkDel');if(del)del.onclick=()=>{try{localStorage.removeItem('rs.gkey');}catch(e){}done();};
 }
