@@ -2175,6 +2175,8 @@ function gmFrame(t,dt){
   GM.map.moveCamera({center:{lat:c.lat+ahead*Math.cos(c.hd*rad)/111320,lng:c.lon+ahead*Math.sin(c.hd*rad)/(111320*Math.cos(c.lat*rad))},heading:vec?c.hd:0,tilt:vec?55:0,zoom:17});
   if(!GM.me){const d=document.createElement('div');d.innerHTML='<svg viewBox="0 0 40 40" style="width:38px;height:38px;display:block;transform:translateY(50%);filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))"><path d="M20 4L33 34L20 27L7 34Z" fill="#1f86ff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>';
     GM.meEl=d;GM.me=new GM.lib.marker.AdvancedMarkerElement({map:GM.map,position:pos,content:d,zIndex:10});}
+  if(GM.me.map!==GM.map)GM.me.map=GM.map; // Google drops markers when the map is moved to a rebuilt panel: put it back
+  if(GM.pin&&GM.pin.map!==GM.map)GM.pin.map=GM.map;
   GM.me.position=pos;GM.meEl.style.transform=vec?'':'rotate('+c.hd.toFixed(0)+'deg)';
 }
 function gmDraw(){
